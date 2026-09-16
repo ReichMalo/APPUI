@@ -1,0 +1,96 @@
+```gitignore
+# ==============================
+# Symfony
+# ==============================
+
+/.env.local
+/.env.local.php
+/.env.*.local
+
+/var/
+/vendor/
+
+# Symfony cache / logs
+.phpunit.result.cache
+
+# ==============================
+# IDE / Editors
+# ==============================
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ==============================
+# Docker
+# ==============================
+
+# Local Docker overrides
+docker-compose.override.yml
+compose.local.yaml
+
+# Docker volumes / local data
+docker-data/
+.docker-data/
+
+# ==============================
+# Environment / Secrets
+# ==============================
+
+.env.local
+.env.*.local
+
+# Local secrets
+/secrets/
+/config/secrets/
+
+# ==============================
+# Node / Frontend
+# ==============================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+/dist/
+/build/
+/.next/
+/.nuxt/
+
+# ==============================
+# Coverage / Tests
+# ==============================
+
+/coverage/
+/.phpunit.cache/
+.phpunit.result.cache
+
+# ==============================
+# OS
+# ==============================
+
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Temporary files
+# ==============================
+
+*.tmp
+*.temp
+*.log
+
+# ==============================
+# Local development
+# ==============================
+
+.php-cs-fixer.cache
+.phpstan.cache
+/.phpunit.cache/
+```
