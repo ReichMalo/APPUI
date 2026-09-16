@@ -4,17 +4,15 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\ComponentRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Knp\DoctrineBehaviors\Contract\Entity\SluggableInterface;
-use Knp\DoctrineBehaviors\Model\Sluggable\SluggableTrait;
 
 #[ORM\Entity(repositoryClass: ComponentRepository::class)]
 #[ApiResource]
-class Component implements SluggableInterface
+class Component
 {
-    use SluggableTrait;
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -32,19 +30,55 @@ class Component implements SluggableInterface
     #[ORM\Column(length: 30)]
     private ?string $status = null;
 
+    #[ORM\ManyToOne(inversedBy: 'components')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Category $category = null;
+
+    #[ORM\ManyToOne(inversedBy: 'components')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $author = null;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\ManyToOne(inversedBy: 'components')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?User $author = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $deletedAt = null;
 
-    public function getSluggableFields(): array
+    /**
+     * @var Collection<int, ComponentVersion>
+     */
+    #[ORM\OneToMany(
+        targetEntity: ComponentVersion::class,
+        mappedBy: 'component',
+        orphanRemoval: true
+    )]
+    private Collection $versions;
+
+    /**
+     * @var Collection<int, Favorite>
+     */
+    #[ORM\OneToMany(
+        targetEntity: Favorite::class,
+        mappedBy: 'component',
+        orphanRemoval: true
+    )]
+    private Collection $favorites;
+
+    /**
+     * @var Collection<int, Tag>
+     */
+    #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'components')]
+    #[ORM\JoinTable(name: 'component_tags')]
+    private Collection $tags;
+
+    public function __construct()
     {
-        return ['name'];
+        $this->versions = new ArrayCollection();
+        $this->favorites = new ArrayCollection();
+        $this->tags = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -100,6 +134,30 @@ class Component implements SluggableInterface
         return $this;
     }
 
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): static
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getAuthor(): ?User
+    {
+        return $this->author;
+    }
+
+    public function setAuthor(?User $author): static
+    {
+        $this->author = $author;
+
+        return $this;
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
@@ -124,14 +182,99 @@ class Component implements SluggableInterface
         return $this;
     }
 
-    public function getAuthor(): ?User
+    public function getDeletedAt(): ?\DateTimeInterface
     {
-        return $this->author;
+        return $this->deletedAt;
     }
 
-    public function setAuthor(?User $author): static
+    public function setDeletedAt(?\DateTimeInterface $deletedAt): static
     {
-        $this->author = $author;
+        $this->deletedAt = $deletedAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ComponentVersion>
+     */
+    public function getVersions(): Collection
+    {
+        return $this->versions;
+    }
+
+    public function addVersion(ComponentVersion $version): static
+    {
+        if (!$this->versions->contains($version)) {
+            $this->versions->add($version);
+            $version->setComponent($this);
+        }
+
+        return $this;
+    }
+
+    public function removeVersion(ComponentVersion $version): static
+    {
+        if ($this->versions->removeElement($version)) {
+            if ($version->getComponent() === $this) {
+                $version->setComponent(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favorite>
+     */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function addFavorite(Favorite $favorite): static
+    {
+        if (!$this->favorites->contains($favorite)) {
+            $this->favorites->add($favorite);
+            $favorite->setComponent($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Favorite $favorite): static
+    {
+        if ($this->favorites->removeElement($favorite)) {
+            if ($favorite->getComponent() === $this) {
+                $favorite->setComponent(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Tag>
+     */
+    public function getTags(): Collection
+    {
+        return $this->tags;
+    }
+
+    public function addTag(Tag $tag): static
+    {
+        if (!$this->tags->contains($tag)) {
+            $this->tags->add($tag);
+            $tag->addComponent($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTag(Tag $tag): static
+    {
+        if ($this->tags->removeElement($tag)) {
+            $tag->removeComponent($this);
+        }
 
         return $this;
     }

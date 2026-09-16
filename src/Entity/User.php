@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -21,34 +22,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
-    //username
     #[ORM\Column(length: 180)]
     private ?string $username = null;
 
-    //created_at
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $created_at = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $createdAt = null;
 
-    //updated_at
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $updated_at = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $updatedAt = null;
 
-    //cgu_validated_at
-    #[ORM\Column(type: 'datetime', nullable: true)]
-    private ?\DateTimeInterface $cgu_validated_at = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $cguValidatedAt = null;
 
-    //cgu_updated_at
-    #[ORM\Column(type: 'datetime', nullable: true)]
-    private ?\DateTimeInterface $cgu_updated_at = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $cguUpdatedAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $inactivatedAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $deletedAt = null;
 
     /**
-     * @var list<string> The user roles
+     * @var list<string>
      */
     #[ORM\Column]
     private array $roles = [];
 
     /**
-     * @var string The hashed password
+     * @var string|null The hashed password
      */
     #[ORM\Column]
     private ?string $password = null;
@@ -59,9 +61,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Component::class, mappedBy: 'author')]
     private Collection $components;
 
+    /**
+     * @var Collection<int, ComponentVersion>
+     */
+    #[ORM\OneToMany(targetEntity: ComponentVersion::class, mappedBy: 'createdBy')]
+    private Collection $componentVersions;
+
+    /**
+     * @var Collection<int, Favorite>
+     */
+    #[ORM\OneToMany(
+        targetEntity: Favorite::class,
+        mappedBy: 'user',
+        orphanRemoval: true
+    )]
+    private Collection $favorites;
+
     public function __construct()
     {
         $this->components = new ArrayCollection();
+        $this->componentVersions = new ArrayCollection();
+        $this->favorites = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -86,64 +106,86 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->username;
     }
 
-
     public function setUsername(string $username): static
     {
         $this->username = $username;
 
         return $this;
     }
+
     public function getCreatedAt(): ?\DateTimeInterface
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
-        $this->created_at = $created_at;
+        $this->createdAt = $createdAt;
 
         return $this;
     }
 
     public function getUpdatedAt(): ?\DateTimeInterface
     {
-        return $this->updated_at;
+        return $this->updatedAt;
     }
 
-    public function setUpdatedAt(\DateTimeInterface $updated_at): static
+    public function setUpdatedAt(\DateTimeInterface $updatedAt): static
     {
-        $this->updated_at = $updated_at;
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }
 
     public function getCguValidatedAt(): ?\DateTimeInterface
     {
-        return $this->cgu_validated_at;
+        return $this->cguValidatedAt;
     }
 
-    public function setCguValidatedAt(?\DateTimeInterface $cgu_validated_at): static
+    public function setCguValidatedAt(?\DateTimeInterface $cguValidatedAt): static
     {
-        $this->cgu_validated_at = $cgu_validated_at;
+        $this->cguValidatedAt = $cguValidatedAt;
 
         return $this;
     }
 
     public function getCguUpdatedAt(): ?\DateTimeInterface
     {
-        return $this->cgu_updated_at;
+        return $this->cguUpdatedAt;
     }
 
-    public function setCguUpdatedAt(?\DateTimeInterface $cgu_updated_at): static
+    public function setCguUpdatedAt(?\DateTimeInterface $cguUpdatedAt): static
     {
-        $this->cgu_updated_at = $cgu_updated_at;
+        $this->cguUpdatedAt = $cguUpdatedAt;
+
+        return $this;
+    }
+
+    public function getInactivatedAt(): ?\DateTimeInterface
+    {
+        return $this->inactivatedAt;
+    }
+
+    public function setInactivatedAt(?\DateTimeInterface $inactivatedAt): static
+    {
+        $this->inactivatedAt = $inactivatedAt;
+
+        return $this;
+    }
+
+    public function getDeletedAt(): ?\DateTimeInterface
+    {
+        return $this->deletedAt;
+    }
+
+    public function setDeletedAt(?\DateTimeInterface $deletedAt): static
+    {
+        $this->deletedAt = $deletedAt;
 
         return $this;
     }
 
     /**
-     * A visual identifier that represents this user.
-     *
      * @see UserInterface
      */
     public function getUserIdentifier(): string
@@ -153,11 +195,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * @see UserInterface
+     *
+     * @return list<string>
      */
     public function getRoles(): array
     {
         $roles = $this->roles;
-        // guarantee every user at least has ROLE_USER
+
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
@@ -189,13 +233,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
+     * Ensure the session doesn't contain actual password hashes.
      */
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-        
+        $data["\0" . self::class . "\0password"] = hash(
+            'crc32c',
+            $this->password
+        );
+
         return $data;
     }
 
@@ -220,9 +267,68 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeComponent(Component $component): static
     {
         if ($this->components->removeElement($component)) {
-            // set the owning side to null (unless already changed)
             if ($component->getAuthor() === $this) {
                 $component->setAuthor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ComponentVersion>
+     */
+    public function getComponentVersions(): Collection
+    {
+        return $this->componentVersions;
+    }
+
+    public function addComponentVersion(
+        ComponentVersion $componentVersion
+    ): static {
+        if (!$this->componentVersions->contains($componentVersion)) {
+            $this->componentVersions->add($componentVersion);
+            $componentVersion->setCreatedBy($this);
+        }
+
+        return $this;
+    }
+
+    public function removeComponentVersion(
+        ComponentVersion $componentVersion
+    ): static {
+        if ($this->componentVersions->removeElement($componentVersion)) {
+            if ($componentVersion->getCreatedBy() === $this) {
+                $componentVersion->setCreatedBy(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favorite>
+     */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function addFavorite(Favorite $favorite): static
+    {
+        if (!$this->favorites->contains($favorite)) {
+            $this->favorites->add($favorite);
+            $favorite->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Favorite $favorite): static
+    {
+        if ($this->favorites->removeElement($favorite)) {
+            if ($favorite->getUser() === $this) {
+                $favorite->setUser(null);
             }
         }
 
