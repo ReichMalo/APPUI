@@ -1,0 +1,10 @@
+parameters:
+    level: 4
+    paths:
+        - src
+    excludePaths:
+        - %currentWorkingDirectory%/src/Kernel.php
+
+    ignoreErrors:
+        -
+            identifier: property.unusedType

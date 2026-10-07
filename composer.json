@@ -89,6 +89,7 @@
         }
     },
     "require-dev": {
+        "phpstan/phpstan": "^2.3",
         "symfony/maker-bundle": "^1.68"
     }
 }

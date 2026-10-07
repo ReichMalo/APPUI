@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - APPUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main>
+        <section class="bg-light py-5">
+            <div class="container py-5">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-7">
+                        <span class="badge text-bg-primary mb-3">Bienvenue sur APPUI</span>
+                        <h1 class="display-4 fw-bold mb-4">Construisons quelque chose de remarquable.</h1>
+                        <p class="lead text-secondary mb-4">
+                            Une base simple, moderne et prête à accueillir les fonctionnalités de votre projet.
+                        </p>
+                        <a class="btn btn-primary btn-lg px-4" href="#decouvrir">Découvrir</a>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <h2 class="h4">Une base solide</h2>
+                                <p class="text-secondary mb-0">
+                                    Symfony et Bootstrap réunis pour démarrer rapidement avec une expérience claire et responsive.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="decouvrir" class="py-5">
+            <div class="container py-4">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <h2 class="h4">Simple</h2>
+                        <p class="text-secondary">Une interface lisible, pensée pour aller directement à l’essentiel.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h2 class="h4">Responsive</h2>
+                        <p class="text-secondary">Une mise en page adaptée aux mobiles, tablettes et ordinateurs.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h2 class="h4">Évolutive</h2>
+                        <p class="text-secondary">Une première page prête à grandir avec les besoins de votre application.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-top py-4">
+        <div class="container text-center text-secondary">
+            <small>&copy; {{ 'now'|date('Y') }} APPUI. Tous droits réservés.</small>
+        </div>
+    </footer>
+{% endblock %}

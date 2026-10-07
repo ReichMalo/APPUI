@@ -1,0 +1,48 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container py-2">
+        <a class="navbar-brand fw-bold text-primary" href="{{ path('app_home') }}">APPUI</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigationPrincipale" aria-controls="navigationPrincipale" aria-expanded="false" aria-label="Afficher le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navigationPrincipale">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item d-flex p-2">
+                    <a class="nav-link active" aria-current="page" href="{{ path('app_home') }}">Accueil</a>
+                    <a class="nav-link" href="{{ path('app_componentPage') }}">Composants</a>
+                    <a class="nav-link" href="{{ path('app_publication') }}">Publications</a>
+                </li>
+            </ul>
+            <div class="dropdown ms-lg-3">
+                <button
+                    class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Menu du profil"
+                    style="width: 40px; height: 40px;"
+                >
+                    {% if app.user and app.user.profileImage is defined and app.user.profileImage %}
+                        <img
+                            class="rounded-circle w-100 h-100 object-fit-cover"
+                            src="{{ app.user.profileImage }}"
+                            alt="Photo de profil"
+                        >
+                    {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4Zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.492 10.611 10.416 10 8 10c-2.416 0-3.492.611-4.168 1.332C3.154 12.01 3.001 12.75 3 12.996h10Z"/>
+                        </svg>
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if app.user %}
+                        <li><span class="dropdown-item-text">{{ app.user.username }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item" href="{{ path('app_login') }}">Se connecter</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>

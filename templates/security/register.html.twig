@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - APPUI{% endblock %}
+
+{% block body %}
+    <main class="bg-light min-vh-100 py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="text-center mb-4">
+                        <a class="h3 fw-bold text-primary text-decoration-none" href="{{ path('app_home') }}">
+                            APPUI
+                        </a>
+                        <h1 class="h3 mt-4 mb-2">Créer un compte</h1>
+                        <p class="text-secondary">Inscrivez-vous pour publier vos composants.</p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            {{ form_start(registrationForm) }}
+                                {{ form_row(registrationForm.username) }}
+                                {{ form_row(registrationForm.email) }}
+                                {{ form_row(registrationForm.plainPassword.first) }}
+                                {{ form_row(registrationForm.plainPassword.second) }}
+
+                                <button class="btn btn-primary w-100 mt-2" type="submit">
+                                    Créer mon compte
+                                </button>
+                            {{ form_end(registrationForm) }}
+                        </div>
+                    </div>
+
+                    <p class="text-center mt-4">
+                        <a class="text-decoration-none" href="{{ path('app_login') }}">
+                            Déjà inscrit ? Se connecter
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publications - APPUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main class="bg-light min-vh-100">
+        <section class="bg-dark text-white py-5">
+            <div class="container py-4">
+                <div class="row align-items-end justify-content-between g-4">
+                    <div class="col-lg-7">
+                        <span class="badge text-bg-primary rounded-pill px-3 py-2 mb-3">APPUI</span>
+                        <h1 class="display-5 fw-bold mb-3">Publications</h1>
+                        <p class="lead text-white-50 mb-0">Retrouvez toutes vos publications et partagez vos propres contenus.</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-0">⌕</span>
+                            <input type="search" class="form-control border-0" placeholder="Rechercher" aria-label="Rechercher une publication">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5">
+            <div class="container">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h2 class="h3 mb-1">Nos publications</h2>
+                        <p class="text-secondary mb-0">Découvrez les dernières publications de la communauté.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-white text-secondary border rounded-pill px-3 py-2">12 publications</span>
+                        <a href="{{ path('app_publication_create') }}" class="btn btn-primary rounded-pill px-4">
+                            Ajouter une publication
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    {% for component in components %}
+                        {% include 'componentsApp/_card.html.twig' %}
+                    {% endfor %}
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-top py-4">
+        <div class="container text-center text-secondary">
+            <small>&copy; {{ 'now'|date('Y') }} APPUI. Tous droits réservés.</small>
+        </div>
+    </footer>
+{% endblock %}

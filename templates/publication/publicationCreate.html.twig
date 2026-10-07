@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un composant - APPUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main class="bg-light py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+
+                    <div class="mb-4">
+                        <a class="text-decoration-none" href="{{ path('app_publication') }}">
+                            Retour à mes publications
+                        </a>
+
+                        <h1 class="display-6 fw-bold mt-3 mb-2">
+                            Créer un composant
+                        </h1>
+
+                        <p class="text-secondary mb-0">
+                            Renseignez les informations de votre nouveau composant.
+                        </p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+
+                            {{ form_start(componentForm) }}
+
+                                <h2 class="h4 mb-4">
+                                    Informations générales
+                                </h2>
+
+                                {{ form_row(componentForm.name) }}
+
+                                {{ form_row(componentForm.description) }}
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.status) }}
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.category) }}
+                                    </div>
+                                </div>
+
+                                {{ form_row(componentForm.tags) }}
+
+                                <hr class="my-4">
+
+                                <h2 class="h4 mb-2">
+                                    Première version
+                                </h2>
+
+                                <p class="text-secondary mb-4">
+                                    Cette version sera créée avec le composant.
+                                </p>
+
+                                {{ form_row(versionForm.version) }}
+
+                                {{ form_row(versionForm.code) }}
+
+                                {{ form_row(versionForm.changelog) }}
+
+                                <div class="d-flex justify-content-end gap-2 mt-4">
+                                    <a
+                                        class="btn btn-outline-secondary"
+                                        href="{{ path('app_publication') }}"
+                                    >
+                                        Annuler
+                                    </a>
+
+                                    <button
+                                        class="btn btn-primary"
+                                        type="submit"
+                                    >
+                                        Créer le composant
+                                    </button>
+                                </div>
+
+                                {{ form_rest(versionForm) }}
+                            {{ form_end(componentForm) }}
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
