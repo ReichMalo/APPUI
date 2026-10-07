@@ -22,6 +22,7 @@ class ComponentRepository extends ServiceEntityRepository
     public function getComponentPaginated(int $page, int $limit): array
     {
         $query = $this->createQueryBuilder('c')
+            ->andWhere('c.deletedAt IS NULL')
             ->orderBy('c.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)
@@ -44,6 +45,7 @@ class ComponentRepository extends ServiceEntityRepository
     {
         $query = $this->createQueryBuilder('c')
             ->andWhere('IDENTITY(c.author) = :userId')
+            ->andWhere('c.deletedAt IS NULL')
             ->setParameter('userId', $userId)
             ->orderBy('c.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
@@ -55,7 +57,12 @@ class ComponentRepository extends ServiceEntityRepository
 
     public function findBySlug(string $slug): ?Component
     {
-        return $this->findOneBy(['slug' => $slug]);
+        return $this->createQueryBuilder('c')
+            ->andWhere('c.slug = :slug')
+            ->andWhere('c.deletedAt IS NULL')
+            ->setParameter('slug', $slug)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     public function findBySlugForUser(string $slug, int $userId): ?Component
@@ -63,10 +70,28 @@ class ComponentRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('c')
             ->andWhere('c.slug = :slug')
             ->andWhere('IDENTITY(c.author) = :userId')
+            ->andWhere('c.deletedAt IS NULL')
             ->setParameter('slug', $slug)
             ->setParameter('userId', $userId)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function slugExists(string $slug, ?int $excludedId = null): bool
+    {
+        $query = $this->createQueryBuilder('c')
+            ->select('1')
+            ->andWhere('c.slug = :slug')
+            ->setParameter('slug', $slug)
+            ->setMaxResults(1);
+
+        if ($excludedId !== null) {
+            $query
+                ->andWhere('c.id != :excludedId')
+                ->setParameter('excludedId', $excludedId);
+        }
+
+        return $query->getQuery()->getOneOrNullResult() !== null;
     }
 
 //    /**

@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une version - APPUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main class="bg-light py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <a class="text-decoration-none" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                        &larr; Retour au composant
+                    </a>
+                    <h1 class="display-6 fw-bold mt-3 mb-4">Ajouter une version</h1>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+                            {{ form_start(versionForm) }}
+                                {{ form_row(versionForm.version) }}
+                                {{ form_row(versionForm.code) }}
+                                {{ form_row(versionForm.changelog) }}
+
+                                <div class="d-flex justify-content-end gap-2 mt-4">
+                                    <a class="btn btn-outline-secondary" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                                        Annuler
+                                    </a>
+                                    <button class="btn btn-primary" type="submit">
+                                        Ajouter la version
+                                    </button>
+                                </div>
+                            {{ form_end(versionForm) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

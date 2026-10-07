@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un composant - APPUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main class="bg-light py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+
+                    <div class="mb-4">
+                        <a class="text-decoration-none" href="{{ path('app_publication_detail', {'slug': component.slug}) }}">
+                            Retour à ma publication
+                        </a>
+
+                        <h1 class="display-6 fw-bold mt-3 mb-2">
+                            Modifier le composant
+                        </h1>
+
+                        <p class="text-secondary mb-0">
+                            Modifiez les informations de votre composant et de sa version.
+                        </p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+
+                            {{ form_start(componentForm) }}
+
+                                <h2 class="h4 mb-4">
+                                    Informations générales
+                                </h2>
+
+                                {{ form_row(componentForm.name) }}
+
+                                {{ form_row(componentForm.description) }}
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.status) }}
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.category) }}
+                                    </div>
+                                </div>
+
+                                {{ form_row(componentForm.tags) }}
+
+                                <hr class="my-4">
+
+                                <div class="d-flex justify-content-end gap-2 mt-4">
+                                    <a
+                                        class="btn btn-outline-secondary"
+                                        href="{{ path('app_publication_detail', {'slug': component.slug}) }}"
+                                    >
+                                        Annuler
+                                    </a>
+
+                                    <button
+                                        class="btn btn-primary"
+                                        type="submit"
+                                    >
+                                        Enregistrer les modifications
+                                    </button>
+                                </div>
+                            {{ form_end(componentForm) }}
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

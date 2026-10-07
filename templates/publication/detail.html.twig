@@ -33,8 +33,9 @@
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    {% include 'componentPage/_detail.html.twig' with {
+    {% include 'publication/_detail.html.twig' with {
         component: component,
-        back_route: 'app_publication'
+        back_route: 'app_publication',
+        deleteForm: deleteForm
     } %}
 {% endblock %}

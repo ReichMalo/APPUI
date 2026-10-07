@@ -26,14 +26,20 @@ final class ComponentController extends AbstractController
     #[Route('/component/{slug}/detail', name: 'app_component_detail')]
     public function detail(string $slug): Response
     {
+        $user = $this->getUser();
         $component = $this->componentRepository->findBySlug($slug);
 
         if (!$component) {
             throw $this->createNotFoundException('Composant introuvable.');
         }
 
+        if ($component->getAuthor() === $user) {
+            return $this->redirectToRoute('app_publication_detail', ['slug' => $slug]);
+        }
+
         return $this->render('componentPage/detail.html.twig', [
             'component' => $component,
         ]);
     }
+    
 }

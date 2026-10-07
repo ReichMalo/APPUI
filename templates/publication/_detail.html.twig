@@ -1,0 +1,143 @@
+<main class="bg-light min-vh-100 py-5">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <a class="text-decoration-none" href="{{ path(back_route) }}">
+                Retour
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a class="btn btn-primary rounded-pill px-4 ms-3" href="{{ path('app_publication_edit', { slug: component.slug }) }}">
+                    Éditer
+                </a>
+                <a
+                    class="btn btn-outline-danger rounded-pill px-4"
+                    href="{{ path('app_publication_delete', { slug: component.slug }) }}"
+                >
+                    Supprimer
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h1 class="h4 mb-0">{{ component.name }}</h1>
+                            <span class="badge {{ component.status == 'published' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                {{ component.status == 'published' ? 'Publié' : 'Brouillon' }}
+                            </span>
+                        </div>
+
+                        <div class="component-detail-preview bg-light border rounded-3" data-detail-preview>
+                            <iframe
+                                title="Prévisualisation de {{ component.name }}"
+                                sandbox
+                                data-preview-frame
+                            ></iframe>
+                            <div class="position-absolute top-50 start-50 translate-middle text-secondary d-none" data-empty-preview>
+                                Aucune prévisualisation disponible.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5">À propos du composant</h2>
+                        <p class="text-secondary mb-0">
+                            {{ component.description|default('Aucune description disponible.') }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 mb-3">Versions</h2>
+                            <a class="btn btn-outline-primary rounded-pill px-3 py-1 mb-3" href="{{ path('app_publication_version_add', { slug: component.slug }) }}">
+                                Ajouter une version
+                            </a>
+                        </div>
+                        {% if component.versions|length > 0 %}
+                            <div class="list-group mb-4">
+                                {% for version in component.versions|sort((a, b) => b.createdAt <=> a.createdAt) %}
+                                    <button
+                                        class="list-group-item list-group-item-action version-button text-start {{ loop.first ? 'active' : '' }}"
+                                        type="button"
+                                        data-version-button
+                                        data-version="{{ version.version }}"
+                                        data-code="{{ version.code|e('html_attr') }}"
+                                    >
+                                        <div class="d-flex justify-content-between">
+                                            <strong>Version {{ version.version }}</strong>
+                                            <small>{{ version.createdAt|date('d/m/Y') }}</small>
+                                        </div>
+                                    </button>
+                                {% endfor %}
+                            </div>
+
+                            {% for version in component.versions|sort((a, b) => b.createdAt <=> a.createdAt) %}
+                                <article class="border-top pt-3 mb-3">
+                                    <h3 class="h6">Version {{ version.version }}</h3>
+                                    <p class="small text-secondary mb-0">
+                                        {{ version.changelog|default('Aucun changement décrit.') }}
+                                    </p>
+                                </article>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-secondary mb-0">Aucune version disponible.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    (() => {
+        const preview = document.querySelector('[data-detail-preview]');
+        const frame = preview?.querySelector('[data-preview-frame]');
+        const buttons = [...document.querySelectorAll('[data-version-button]')];
+
+        if (!preview || !frame || buttons.length === 0) {
+            return;
+        }
+
+        const renderPreview = (code) => {
+            frame.srcdoc = `
+                <!doctype html>
+                <html>
+                    <head>
+                        <meta name="viewport" content="width=device-width, initial-scale=1">
+                        <style>
+                            * { box-sizing: border-box; }
+                            html, body { margin: 0; min-height: 100%; }
+                            body {
+                                align-items: center;
+                                display: flex;
+                                justify-content: center;
+                                min-height: 100vh;
+                                padding: 32px;
+                                font-family: system-ui, sans-serif;
+                            }
+                        </style>
+                    </head>
+                    <body>${code}</body>
+                </html>
+            `;
+        };
+
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                buttons.forEach((item) => item.classList.remove('active'));
+                button.classList.add('active');
+                renderPreview(button.dataset.code || '');
+            });
+        });
+
+        renderPreview(buttons[0].dataset.code || '');
+    })();
+</script>
