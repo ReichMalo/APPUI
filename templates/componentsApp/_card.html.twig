@@ -1,0 +1,97 @@
+{% set status = component.status|default('draft') %}
+{% set latestVersion = component.latestVersion %}
+{% set previewCode = latestVersion ? latestVersion.code|default('') : '' %}
+
+{% set cardDoc %}
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 16px;
+            width: 100%;
+            min-height: 100%;
+            background: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    {{ previewCode|raw }}
+</body>
+</html>
+{% endset %}
+
+<div class="col-md-6 col-xl-4">
+    <article class="editorial-card">
+        <div class="editorial-card-header">
+            <span class="editorial-mono fw-bold" style="font-size: 0.72rem; color: var(--app-text-dim);">
+                #{{ component.id }}
+            </span>
+            <span class="editorial-badge {{ status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
+                {{ status == 'published' ? 'En ligne' : 'Brouillon' }}
+            </span>
+        </div>
+
+        <div class="editorial-card-body d-flex flex-column gap-3">
+            <div>
+                <h3 class="h5 mb-1" style="font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 800; color: var(--app-ink);">
+                    {{ component.name }}
+                </h3>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    {% if latestVersion %}
+                        <span class="editorial-badge" style="font-size: 0.65rem; border-color: var(--app-accent); color: var(--app-accent);">
+                            v{{ latestVersion.version }}
+                        </span>
+                    {% endif %}
+                    {% if component.author %}
+                        <span class="editorial-mono small" style="font-size: 0.72rem; color: var(--app-text-muted);">
+                            par @{{ component.author.username }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p class="small mb-0" style="color: var(--app-text-muted); min-height: 2.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+                {{ component.description|default('Composant modulaire brut sans dépendance externe.') }}
+            </p>
+
+            <div class="component-preview" style="height: 195px; background: var(--app-surface-subtle); border: 2px solid var(--app-border); border-radius: var(--app-radius-sm); overflow: hidden; position: relative;">
+                {% if previewCode and previewCode != 'vide' %}
+                    <iframe
+                        class="w-100 h-100 border-0 bg-white"
+                        title="Prévisualisation de {{ component.name }}"
+                        sandbox="allow-scripts"
+                        srcdoc="{{ cardDoc|e('html_attr') }}"
+                        loading="lazy"
+                    ></iframe>
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100 p-3 text-center" style="color: var(--app-text-dim); font-family: var(--font-mono); font-size: 0.75rem;">
+                        [ AUCUN APERÇU FOURNI ]
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="editorial-card-footer">
+            <span class="editorial-mono" style="font-size: 0.7rem; color: var(--app-text-dim);">
+                {{ component.createdAt ? component.createdAt|date('d.m.Y') : '' }}
+            </span>
+            <a href="{{ path(
+                app.request.attributes.get('_route') starts with 'app_publication'
+                    ? 'app_publication_detail'
+                    : 'app_component_detail',
+                {slug: component.slug}
+            ) }}" class="editorial-btn editorial-btn-outline editorial-btn-sm" style="font-size: 0.68rem; padding: 0.35rem 0.8rem;">
+                Inspecter
+            </a>
+        </div>
+    </article>
+</div>

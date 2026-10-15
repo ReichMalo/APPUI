@@ -1,0 +1,143 @@
+{# Machine à sous synchronisée #}
+{% set reels = [
+    { label: 'Composant', items: ['Bouton', 'Carte produit', 'Formulaire de connexion', 'Barre de navigation', 'Toggle', 'Loader'] },
+    { label: 'Style', items: ['Néon', 'Minimaliste', 'Brutaliste', 'Glassmorphism', 'Rétro 8-bit', 'Pastel'] },
+    { label: 'Contrainte', items: ['Sans JavaScript', 'Une seule couleur', '30 lignes de CSS max', 'Animation obligatoire', 'Mobile first', 'Aucune image'] }
+] %}
+
+<style>
+    .slot-reel { height: 96px; overflow: hidden; position: relative; }
+    .slot-reel::before, .slot-reel::after {
+        content: ''; position: absolute; left: 0; right: 0; height: 18px; z-index: 2; pointer-events: none;
+    }
+    .slot-reel::before { top: 0; background: linear-gradient(#ffffff, transparent); }
+    .slot-reel::after { bottom: 0; background: linear-gradient(transparent, #ffffff); }
+    .slot-strip { will-change: transform; }
+    .slot-item {
+        height: 96px; display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 0 .75rem;
+    }
+    @media (prefers-reduced-motion: reduce) { .slot-strip { transition-duration: 0s !important; } }
+</style>
+
+<div class="pixel-card p-4 p-md-5 mb-4">
+    <div class="row g-3 mb-4">
+        {% for reel in reels %}
+            {% include 'componentsBattle/_slot_reel.html.twig' with { label: reel.label, items: reel.items } %}
+        {% endfor %}
+    </div>
+
+    <div class="text-center pt-2">
+        {% if isHost is defined and isHost %}
+            <button type="button" id="slot-spin" class="pixel-btn pixel-btn-primary px-5 py-3">
+                Lancer la machine
+            </button>
+        {% else %}
+            <div class="pixel-badge pixel-badge-cyan d-inline-block py-2 px-4">
+                En attente du lancement par l'hote...
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{# Résultat affiché après le spin #}
+<div id="slot-result" class="pixel-card p-4 mb-4 text-center {% if not (battle.componentType) %}d-none{% endif %}" role="status">
+    <div class="pixel-badge pixel-badge-green d-inline-block mb-2">Defi selectionne</div>
+    <p class="mb-0 fw-bold" id="slot-result-text" style="font-family:'Unbounded',monospace; font-size:1rem; line-height:1.6; color:var(--pixel-ink);">
+        {% if battle.componentType %}
+            {{ battle.componentType }} / {{ battle.style }} / {{ battle.contrainte }}
+        {% endif %}
+    </p>
+</div>
+
+<script>
+(function () {
+    const ITEM_H = 96;
+    const reels = document.querySelectorAll('[data-reel]');
+    const btn   = document.getElementById('slot-spin');
+    const resultBox  = document.getElementById('slot-result');
+    const resultText = document.getElementById('slot-result-text');
+
+    const REEL_ITEMS = [
+        ['Bouton', 'Carte produit', 'Formulaire de connexion', 'Barre de navigation', 'Toggle', 'Loader'],
+        ['Néon', 'Minimaliste', 'Brutaliste', 'Glassmorphism', 'Rétro 8-bit', 'Pastel'],
+        ['Sans JavaScript', 'Une seule couleur', '30 lignes de CSS max', 'Animation obligatoire', 'Mobile first', 'Aucune image']
+    ];
+
+    function animateTo(picks) {
+        if (btn) { btn.disabled = true; }
+        if (resultBox) { resultBox.classList.add('d-none'); }
+
+        let finished = 0;
+
+        reels.forEach(function (reel, i) {
+            const strip = reel.querySelector('.slot-strip');
+            const items  = REEL_ITEMS[i];
+            const target = items.indexOf(picks[i]);
+            const idx    = target >= 0 ? target : 0;
+            const position = (items.length * 4 + idx) * ITEM_H;
+
+            strip.style.transition = 'none';
+            strip.style.transform  = 'translateY(0)';
+            void strip.offsetHeight;
+
+            strip.style.transition = 'transform ' + (2 + i * 0.9) + 's cubic-bezier(.17,.67,.3,1)';
+            strip.style.transform  = 'translateY(-' + position + 'px)';
+
+            strip.addEventListener('transitionend', function onEnd() {
+                strip.removeEventListener('transitionend', onEnd);
+                finished++;
+                if (finished === reels.length) {
+                    if (resultText) { resultText.textContent = picks.join(' / '); }
+                    if (resultBox)  { resultBox.classList.remove('d-none'); }
+                    const startBtn = document.getElementById('start-submit-btn');
+                    if (startBtn) { startBtn.classList.remove('d-none'); }
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Relancer la machine';
+                    }
+                }
+            });
+        });
+    }
+
+    {% if battle.componentType %}
+        if (resultText) { resultText.textContent = '{{ battle.componentType|e('js') }} / {{ battle.style|e('js') }} / {{ battle.contrainte|e('js') }}'; }
+        if (resultBox)  { resultBox.classList.remove('d-none'); }
+        const startBtn = document.getElementById('start-submit-btn');
+        if (startBtn) { startBtn.classList.remove('d-none'); }
+        if (btn) { btn.textContent = 'Relancer la machine'; btn.disabled = false; }
+    {% endif %}
+
+    if (btn) {
+        btn.addEventListener('click', function () {
+            btn.disabled = true;
+            btn.textContent = 'Tirage en cours...';
+
+            fetch('{{ path('app_battle_spin', { code: battle.code }) }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: '_token={{ csrf_token('battle_spin_' ~ battle.code)|url_encode }}'
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.componentType) {
+                    btn.disabled = false;
+                    btn.textContent = 'Lancer la machine';
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.textContent = 'Lancer la machine';
+            });
+        });
+    }
+
+    window.addEventListener('battle:slot_spun', function (e) {
+        const data = e.detail;
+        if (data && data.componentType) {
+            animateTo([data.componentType, data.style, data.contrainte]);
+        }
+    });
+})();
+</script>

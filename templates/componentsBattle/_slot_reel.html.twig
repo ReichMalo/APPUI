@@ -1,0 +1,13 @@
+{# params : label, items (array) #}
+<div class="col-12 col-md-4">
+    <p class="pixel-badge pixel-badge-cyan text-center d-block mb-2">{{ label|upper }}</p>
+    <div class="slot-reel rounded-2" style="background:#ffffff; border:2px solid var(--pixel-border); box-shadow: 3px 3px 0px var(--pixel-border);" data-reel data-count="{{ items|length }}">
+        <div class="slot-strip">
+            {% for r in 1..6 %}
+                {% for item in items %}
+                    <div class="slot-item fw-bold" style="font-family:'Unbounded', monospace; font-size:0.88rem; color: var(--pixel-ink);">{{ item }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</div>

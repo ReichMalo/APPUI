@@ -25,6 +25,7 @@
 	encode zstd br gzip
 
 	mercure {
+		name default
 		# Publisher JWT key
 		publisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY} {env.MERCURE_PUBLISHER_JWT_ALG}
 		# Subscriber JWT key
@@ -33,6 +34,8 @@
 		anonymous
 		# Enable the subscription API (double-check that it's what you want)
 		subscriptions
+		# Backward compatibility for legacy tokens (Mercure 1.0+)
+		protocol_version_compatibility 8
 		# Extra directives
 		{$MERCURE_EXTRA_DIRECTIVES}
 	}

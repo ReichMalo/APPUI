@@ -16,6 +16,26 @@ class ComponentVersionRepository extends ServiceEntityRepository
         parent::__construct($registry, ComponentVersion::class);
     }
 
+    public function versionExistsForComponent(
+        ComponentVersion $version
+    ): bool {
+        $query = $this->createQueryBuilder('v')
+            ->select('1')
+            ->andWhere('v.component = :component')
+            ->andWhere('v.version = :version')
+            ->setParameter('component', $version->getComponent())
+            ->setParameter('version', $version->getVersion())
+            ->setMaxResults(1);
+
+        if ($version->getId() !== null) {
+            $query
+                ->andWhere('v.id != :id')
+                ->setParameter('id', $version->getId());
+        }
+
+        return $query->getQuery()->getOneOrNullResult() !== null;
+    }
+
 //    /**
 //     * @return ComponentVersion[] Returns an array of ComponentVersion objects
 //     */

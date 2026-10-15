@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ component.name }} — Mes Publications — APPUI Studio{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    {% include 'publication/_detail.html.twig' with {
+        component: component,
+        back_route: 'app_publication',
+        deleteForm: deleteForm
+    } %}
+
+    {% include 'partial/_footer.html.twig' %}
+{% endblock %}

@@ -202,6 +202,28 @@ class Component
         return $this->versions;
     }
 
+    public function getLatestVersion(): ?ComponentVersion
+    {
+        $latestVersion = null;
+
+        foreach ($this->versions as $version) {
+            if (
+                $latestVersion === null
+                || (
+                    $version->getCreatedAt() !== null
+                    && (
+                        $latestVersion->getCreatedAt() === null
+                        || $version->getCreatedAt() > $latestVersion->getCreatedAt()
+                    )
+                )
+            ) {
+                $latestVersion = $version;
+            }
+        }
+
+        return $latestVersion;
+    }
+
     public function addVersion(ComponentVersion $version): static
     {
         if (!$this->versions->contains($version)) {

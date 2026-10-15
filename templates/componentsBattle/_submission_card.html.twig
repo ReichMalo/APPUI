@@ -1,0 +1,29 @@
+{# params : submission { id, author, html } #}
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="pixel-card h-100 d-flex flex-column">
+        {% if submission.html == 'vide' or submission.html is empty %}
+            <div class="border-bottom d-flex flex-column align-items-center justify-content-center p-4 text-center"
+                 style="height:220px; background:var(--pixel-surface-alt); border-color:var(--pixel-border) !important;">
+                <span class="pixel-badge pixel-badge-pink mb-2">VIDE</span>
+                <small style="color:var(--pixel-text-dim); font-family:'JetBrains Mono', monospace;">Aucun code fourni</small>
+            </div>
+        {% else %}
+            <iframe class="border-bottom bg-white w-100" style="height:220px; border-color:var(--pixel-border) !important;"
+                    sandbox="allow-scripts" title="Apercu du composant de {{ submission.author }}"
+                    srcdoc="{{ submission.html|e('html_attr') }}"></iframe>
+        {% endif %}
+
+        <div class="p-3 d-flex align-items-center justify-content-between mt-auto">
+            <div>
+                <h3 class="h6 mb-0 fw-bold" style="font-family:'Unbounded',monospace; font-size:0.75rem; color:var(--pixel-ink);">
+                    {{ submission.author }}
+                </h3>
+                <small style="color:var(--pixel-text-dim); font-family:'JetBrains Mono', monospace;">Composant #{{ submission.id }}</small>
+            </div>
+            <div>
+                <input type="radio" class="btn-check" name="vote" id="vote-{{ submission.id }}" value="{{ submission.id }}" required>
+                <label class="pixel-btn pixel-btn-primary py-2 px-3" for="vote-{{ submission.id }}">Voter</label>
+            </div>
+        </div>
+    </div>
+</div>

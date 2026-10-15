@@ -1,12 +1,23 @@
----
 name: CI
 
 on:
   push:
     branches:
       - main
-  pull_request: ~
-  workflow_dispatch: ~
+      - dev
+      - 'feature/**'
+      - 'features/**'
+      - 'fix/**'
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - main
+      - dev
+      - 'feature/**'
+      - 'features/**'
+      - 'fix/**'
+      - 'hotfix/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,18 +27,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: Tests
+  backend:
+    name: Backend
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Build Docker images
-        uses: docker/bake-action@v7
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build PHP image
+        uses: docker/bake-action@v5
         with:
           pull: true
           load: true
@@ -36,49 +50,46 @@ jobs:
             compose.yaml
             compose.override.yaml
           set: |
-            *.cache-from=type=gha,scope=${{github.ref}}
-            *.cache-from=type=gha,scope=refs/heads/main
-            *.cache-to=type=gha,scope=${{github.ref}},mode=max
-      - name: Start services
-        run: docker compose up --wait --no-build
-      - name: Check HTTP reachability
-        run: curl -v --fail-with-body http://localhost
-      # Uncomment when the homepage is configured, or change the path to check
-      # - name: Check HTTPS reachability
-      #   run: curl -v --insecure --fail-with-body https://localhost
-      - name: Check Mercure reachability
-        run: curl -vI --insecure --fail-with-body https://localhost/.well-known/mercure?topic=test
-      # Uncomment if Doctrine ORM is installed
-      # - name: Create test database
-      #   run: docker compose exec -T php bin/console -e test doctrine:database:create
-      # Uncomment if Doctrine Migrations is installed
-      # - name: Run migrations
-      #   run: docker compose exec -T php bin/console -e test doctrine:migrations:migrate --no-interaction
-      # Uncomment if PHPUnit is installed
-      # - name: Run PHPUnit
-      #   run: docker compose exec -T php bin/phpunit
-      # Uncomment if Doctrine ORM is installed
-      # - name: Doctrine Schema Validator
-      #   run: docker compose exec -T php bin/console -e test doctrine:schema:validate
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-      statuses: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Lint Code Base
-        uses: super-linter/super-linter/slim@v8
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_CHECKOV: false
-          VALIDATE_TRIVY: false
-          VALIDATE_BIOME_FORMAT: false
-          VALIDATE_BIOME_LINT: false
-          VALIDATE_PYTHON_BLACK: false
+            *.cache-from=type=gha,scope=${{ github.ref }}
+            *.cache-to=type=gha,scope=${{ github.ref }},mode=max
+
+      - name: Prepare Symfony environment
+        run: |
+          cat > .env.local <<'EOF'
+          APP_ENV=test
+          APP_SECRET=ci-secret
+          DEFAULT_URI=http://localhost
+          DATABASE_URL="sqlite:///%kernel.project_dir%/var/data_test.db"
+          EOF
+
+      - name: Validate Composer
+        run: |
+          docker compose run --rm --no-deps \
+            -e APP_ENV=test \
+            -e APP_SECRET=ci-secret \
+            php composer validate --strict
+
+      - name: Check Symfony
+        run: |
+          docker compose run --rm --no-deps \
+            -e APP_ENV=test \
+            -e APP_SECRET=ci-secret \
+            php php bin/console about --env=test
+
+      - name: Lint configuration
+        run: |
+          docker compose run --rm --no-deps \
+            -e APP_ENV=test \
+            -e APP_SECRET=ci-secret \
+            php php bin/console lint:yaml config
+          docker compose run --rm --no-deps \
+            -e APP_ENV=test \
+            -e APP_SECRET=ci-secret \
+            php php bin/console lint:twig templates
+
+      - name: PHPStan
+        run: |
+          docker compose run --rm --no-deps \
+            -e APP_ENV=test \
+            -e APP_SECRET=ci-secret \
+            php vendor/bin/phpstan analyse --no-progress

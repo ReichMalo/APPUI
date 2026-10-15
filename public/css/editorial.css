@@ -1,0 +1,810 @@
+/* ==========================================================================
+   APPUI — HIGH-END LIGHT EDITORIAL DESIGN SYSTEM
+   Palette exclusive : #16343c (Pétrole profond), #edf1eb (Sauge claire), #ed755e (Terracotta)
+   Style clair, typographique, architectural, zéro emoji, zéro flèche
+   ========================================================================== */
+
+:root {
+    /* Palette imposée */
+    --app-ink: #16343c;
+    --app-bg: #edf1eb;
+    --app-accent: #ed755e;
+    --app-accent-hover: #da5f48;
+
+    /* Surfaces claires dérivées */
+    --app-surface: #ffffff;
+    --app-surface-subtle: #f5f8f3;
+    --app-surface-alt: #e4ebe1;
+    
+    /* Bordures graphiques franches */
+    --app-border: #16343c;
+    --app-border-light: #c7d4c4;
+    --app-border-dashed: rgba(22, 52, 60, 0.25);
+
+    /* Typographies de caractère */
+    --font-display: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Bricolage Grotesque', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+    /* Textes */
+    --app-text: #16343c;
+    --app-text-muted: #435e65;
+    --app-text-dim: #6d888f;
+    --app-text-inverse: #edf1eb;
+
+    /* Ombres solides tactiles */
+    --app-shadow: 4px 4px 0px #16343c;
+    --app-shadow-sm: 2px 2px 0px #16343c;
+    --app-shadow-accent: 4px 4px 0px #ed755e;
+
+    /* Rayons */
+    --app-radius-sm: 2px;
+    --app-radius: 4px;
+    --app-radius-md: 6px;
+}
+
+/* ==========================================================================
+   Base & Resets Clairs avec Texture Trame
+   ========================================================================== */
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--app-bg);
+}
+
+body {
+    background-color: var(--app-bg);
+    background-image: 
+        radial-gradient(rgba(22, 52, 60, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--app-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+    margin-bottom: 5rem;
+}
+
+::selection {
+    background-color: var(--app-accent);
+    color: #ffffff;
+}
+
+/* Titres */
+h1, h2, h3, h4, h5, h6,
+.editorial-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--app-ink);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+.editorial-mono {
+    font-family: var(--font-mono) !important;
+}
+
+.font-serif-italic {
+    font-family: var(--font-serif) !important;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.18em;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   Navbar Claire Éditoriale
+   ========================================================================== */
+
+.editorial-navbar {
+    background-color: rgba(237, 241, 235, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 2px solid var(--app-ink);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: 0;
+}
+
+.editorial-brand {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    color: var(--app-ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1.1rem 0;
+}
+
+.editorial-brand:hover {
+    color: var(--app-accent);
+}
+
+.editorial-brand__tag {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.55rem;
+    background: #ffffff;
+    border: 1.5px solid var(--app-ink);
+    color: var(--app-ink);
+    border-radius: var(--app-radius-sm);
+    box-shadow: 2px 2px 0px var(--app-ink);
+}
+
+.editorial-nav-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--app-text) !important;
+    padding: 0.65rem 0.95rem !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: var(--app-radius-sm);
+    transition: all 0.12s ease;
+    border: 1.5px solid transparent;
+}
+
+.editorial-nav-link .nav-num {
+    font-size: 0.65rem;
+    color: var(--app-text-dim);
+    font-weight: 700;
+}
+
+.editorial-nav-link:hover {
+    background-color: #ffffff;
+    border-color: var(--app-ink);
+    box-shadow: 2px 2px 0px var(--app-ink);
+    transform: translate(-1px, -1px);
+}
+
+.editorial-nav-link.active {
+    background-color: var(--app-ink);
+    color: var(--app-bg) !important;
+    border-color: var(--app-ink);
+}
+
+.editorial-nav-link.active .nav-num {
+    color: var(--app-accent);
+}
+
+.nav-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--app-accent);
+    display: inline-block;
+}
+
+/* ==========================================================================
+   Boutons Néo-Brutalistes Tactiles
+   ========================================================================== */
+
+.editorial-btn {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.7rem 1.35rem;
+    border-radius: var(--app-radius-sm);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    line-height: 1.1;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+}
+
+.editorial-btn-primary {
+    background-color: var(--app-accent);
+    color: #ffffff !important;
+    border: 2px solid var(--app-ink);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.editorial-btn-primary:hover {
+    background-color: var(--app-accent-hover);
+    color: #ffffff !important;
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--app-ink);
+}
+
+.editorial-btn-accent {
+    background-color: var(--app-ink);
+    color: var(--app-bg) !important;
+    border: 2px solid var(--app-ink);
+    box-shadow: 2px 2px 0px var(--app-accent);
+}
+
+.editorial-btn-accent:hover {
+    background-color: #0e2227;
+    color: #ffffff !important;
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--app-accent);
+}
+
+.editorial-btn-outline {
+    background-color: #ffffff;
+    color: var(--app-ink) !important;
+    border: 2px solid var(--app-ink);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.editorial-btn-outline:hover {
+    background-color: var(--app-surface-subtle);
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--app-ink);
+}
+
+.editorial-btn-sm {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+.editorial-hero {
+    position: relative;
+    padding: 4.5rem 0 3.5rem;
+    border-bottom: 2px solid var(--app-ink);
+    background-color: var(--app-bg);
+}
+
+.editorial-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--app-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.35rem 0.75rem;
+    background: #ffffff;
+    border: 1.5px solid var(--app-ink);
+    box-shadow: 2px 2px 0px var(--app-ink);
+}
+
+.editorial-headline {
+    font-size: clamp(2.3rem, 5.8vw, 4.4rem);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    color: var(--app-ink);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+}
+
+.editorial-headline .serif-highlight {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: lowercase;
+    color: var(--app-accent);
+    font-size: 1.18em;
+    padding: 0 0.08em;
+}
+
+.editorial-headline .pill-highlight {
+    background: var(--app-ink);
+    color: var(--app-bg);
+    padding: 0 0.25em;
+    border-radius: var(--app-radius-sm);
+    display: inline-block;
+}
+
+.editorial-lead {
+    font-size: clamp(1.05rem, 1.7vw, 1.2rem);
+    color: var(--app-text-muted);
+    line-height: 1.65;
+    max-width: 680px;
+    margin-bottom: 2rem;
+}
+
+/* ==========================================================================
+   Ruban Cinétique Défilant (Marquee)
+   ========================================================================== */
+
+.kinetic-ticker-wrap {
+    overflow: hidden;
+    background: var(--app-ink);
+    border-top: 2px solid var(--app-ink);
+    border-bottom: 2px solid var(--app-ink);
+    padding: 0.8rem 0;
+    white-space: nowrap;
+}
+
+.kinetic-ticker-content {
+    display: inline-block;
+    white-space: nowrap;
+    animation: ticker-slide 32s linear infinite;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--app-bg);
+}
+
+.kinetic-ticker-content span {
+    margin: 0 1.25rem;
+}
+
+.ticker-accent {
+    color: var(--app-accent);
+}
+
+@keyframes ticker-slide {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   Cartes Composants Tactiles Claires
+   ========================================================================== */
+
+.editorial-card {
+    background-color: var(--app-surface);
+    border: 2px solid var(--app-ink);
+    border-radius: var(--app-radius-md);
+    box-shadow: var(--app-shadow);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+#componentsGrid .editorial-card,
+.row.g-4 > [class*="col-"] > .editorial-card:only-child {
+    height: 100%;
+}
+
+.editorial-card:hover {
+    border-color: var(--app-ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--app-accent);
+}
+
+.editorial-card-header {
+    padding: 0.85rem 1.15rem;
+    border-bottom: 2px solid var(--app-ink);
+    background: var(--app-surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.editorial-card-body {
+    padding: 1.25rem;
+    flex: 1 1 auto;
+}
+
+.editorial-card-footer {
+    padding: 0.85rem 1.15rem;
+    border-top: 2px solid var(--app-ink);
+    background-color: var(--app-surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.editorial-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--app-radius-sm);
+    border: 1.5px solid var(--app-ink);
+    background-color: #ffffff;
+    color: var(--app-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.editorial-badge-success {
+    border-color: var(--app-ink);
+    color: var(--app-ink);
+    background-color: #e2ede5;
+}
+
+.editorial-badge-draft {
+    border-color: #ca8a04;
+    color: #854d0e;
+    background-color: #fef9c3;
+}
+
+.editorial-badge-accent {
+    border-color: var(--app-accent);
+    color: var(--app-accent);
+    background-color: rgba(237, 117, 94, 0.12);
+}
+
+/* ==========================================================================
+   Sticker Graphique
+   ========================================================================== */
+
+.stamp-graphic {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border: 1.5px dashed var(--app-ink);
+    color: var(--app-ink);
+    display: inline-block;
+    background: #ffffff;
+    box-shadow: 2px 2px 0px var(--app-ink);
+}
+
+/* ==========================================================================
+   Inputs & Form Controls Clairs
+   ========================================================================== */
+
+.editorial-input,
+.editorial-form .form-control,
+.editorial-form .form-select {
+    background-color: #ffffff !important;
+    border: 2px solid var(--app-ink) !important;
+    color: var(--app-ink) !important;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    border-radius: var(--app-radius);
+    padding: 0.75rem 1rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editorial-input:focus,
+.editorial-form .form-control:focus,
+.editorial-form .form-select:focus {
+    border-color: var(--app-accent) !important;
+    box-shadow: 3px 3px 0px var(--app-ink) !important;
+    outline: none !important;
+}
+
+.editorial-input::placeholder,
+.editorial-form .form-control::placeholder {
+    color: var(--app-text-dim);
+}
+
+.editorial-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--app-ink);
+    margin-bottom: 0.45rem;
+    display: block;
+}
+
+/* ==========================================================================
+   Sections Éditoriales
+   ========================================================================== */
+
+.editorial-section-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--app-accent);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.editorial-section-title {
+    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--app-ink);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+}
+
+.editorial-section-title .serif-italic {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: lowercase;
+    color: var(--app-accent);
+    font-size: 1.15em;
+    padding: 0 0.08em;
+}
+
+.editorial-section-desc {
+    color: var(--app-text-muted);
+    font-size: 1.05rem;
+    max-width: 620px;
+}
+
+/* ==========================================================================
+   Footer Foncé Immersif (encre #16343c)
+   ========================================================================== */
+
+.editorial-footer {
+    background-color: var(--app-ink);
+    color: var(--app-bg);
+    border-top: 2px solid var(--app-ink);
+    padding-top: 4.5rem;
+    padding-bottom: 2.5rem;
+    margin-top: auto;
+    position: relative;
+    z-index: 10;
+    clear: both;
+}
+
+.editorial-footer__giant-wordmark {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 7vw, 5.2rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+}
+
+.editorial-footer__giant-wordmark .serif-highlight {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--app-accent);
+    text-transform: lowercase;
+    font-size: 1.1em;
+}
+
+.editorial-footer__desc {
+    color: #b5c7cb;
+    font-size: 1rem;
+    max-width: 520px;
+    line-height: 1.65;
+}
+
+.editorial-footer__heading {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--app-accent);
+    margin-bottom: 1.25rem;
+}
+
+.editorial-footer__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.editorial-footer__list li {
+    margin-bottom: 0.65rem;
+}
+
+.editorial-footer__link {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #cad8dc;
+    text-decoration: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+    display: inline-block;
+}
+
+.editorial-footer__link:hover {
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+.editorial-footer__telemetry {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #cad8dc;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.telemetry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px dashed rgba(237, 241, 235, 0.2);
+}
+
+.telemetry-label {
+    color: #8da6ac;
+}
+
+.telemetry-val {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.status-beacon-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--app-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.status-beacon-live::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--app-accent);
+    display: inline-block;
+}
+
+.editorial-footer__bottom {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(237, 241, 235, 0.15);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #8da6ac;
+}
+
+.editorial-footer__scrolltop {
+    color: var(--app-accent);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition: color 0.15s ease;
+}
+
+.editorial-footer__scrolltop:hover {
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Dropdowns
+   ========================================================================== */
+
+.editorial-dropdown-menu {
+    background-color: #ffffff !important;
+    border: 2px solid var(--app-ink) !important;
+    border-radius: var(--app-radius-md) !important;
+    box-shadow: var(--app-shadow) !important;
+    padding: 0.5rem 0 !important;
+}
+
+.editorial-dropdown-menu .dropdown-item {
+    color: var(--app-ink) !important;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.5rem 1.15rem !important;
+    transition: background-color 0.12s ease;
+}
+
+.editorial-dropdown-menu .dropdown-item:hover,
+.editorial-dropdown-menu .dropdown-item:focus {
+    background-color: var(--app-bg) !important;
+    color: var(--app-accent) !important;
+}
+
+.editorial-dropdown-menu .dropdown-divider {
+    border-top-color: var(--app-border-light) !important;
+    margin: 0.4rem 0 !important;
+}
+
+.editorial-dropdown-menu .dropdown-item-text {
+    color: var(--app-ink) !important;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Composant Inspecteur & Versions (Thème Clair)
+   ========================================================================== */
+
+.component-detail-preview {
+    height: 600px;
+    max-height: 75vh;
+    min-height: 420px;
+    position: relative;
+    background: #ffffff;
+    border: 2px solid var(--app-ink);
+    border-radius: var(--app-radius-sm);
+    box-shadow: var(--app-shadow-sm);
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.component-detail-preview iframe {
+    background: #ffffff;
+    border: 0;
+    height: 100%;
+    width: 100%;
+    display: block;
+}
+
+.version-button {
+    background-color: #ffffff !important;
+    border: 2px solid var(--app-ink) !important;
+    color: var(--app-ink) !important;
+    border-radius: var(--app-radius-sm) !important;
+    margin-bottom: 0.5rem;
+    transition: all 0.12s ease;
+    box-shadow: 2px 2px 0px var(--app-ink);
+    width: 100%;
+    cursor: pointer;
+}
+
+.version-button:hover {
+    background-color: var(--app-surface-subtle) !important;
+    border-color: var(--app-ink) !important;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--app-ink);
+}
+
+.version-button.active {
+    background-color: var(--app-ink) !important;
+    border-color: var(--app-ink) !important;
+    color: #ffffff !important;
+    box-shadow: 2px 2px 0px var(--app-accent) !important;
+}
+
+.version-button.active .editorial-mono,
+.version-button.active small {
+    color: #edf1eb !important;
+}
+
+/* Autofill fixes for forms */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #16343c !important;
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+

@@ -1,0 +1,17 @@
+{# params : title, subtitle, current (1-5), badge (optionnel) #}
+<section class="pixel-header py-4">
+    <div class="container py-2">
+        <div class="row align-items-center justify-content-between g-4">
+            <div class="col-lg-6">
+                <div class="d-inline-block pixel-badge pixel-badge-cyan mb-2">
+                    {{ badge|default('UI BATTLE') }}
+                </div>
+                <h1 class="pixel-title h3 mb-2">{{ title }}</h1>
+                <p class="pixel-subtitle mb-0">{{ subtitle }}</p>
+            </div>
+            <div class="col-lg-6">
+                {% include 'componentsBattle/_step_progress.html.twig' with { current: current } %}
+            </div>
+        </div>
+    </div>
+</section>
