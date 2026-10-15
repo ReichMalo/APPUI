@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Theme - UI Battle{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+    {% include 'componentsBattle/_battle_styles.html.twig' %}
+
+    <main class="battle-main">
+        {% include 'componentsBattle/_hero.html.twig' with {
+            title: 'Tirage du theme',
+            subtitle: 'Battle ' ~ battle.code ~ ' : faites tourner la machine, le defi sera identique pour tous.',
+            current: 2
+        } %}
+
+        {# Conteneur de notifications #}
+        <div id="toast-container" class="pixel-toast-container"></div>
+
+        <section class="py-5">
+            <div class="container" style="max-width: 900px;">
+                {% include 'componentsBattle/_slot_machine.html.twig' %}
+
+                <div class="text-center mt-4">
+                    {% if isHost is defined and isHost %}
+                        <div class="d-flex flex-wrap justify-content-center gap-3">
+                            <form id="start-submit-form" action="{{ path('app_battle_start_submit', { code: battle.code }) }}" method="post" class="d-inline-block">
+                                <input type="hidden" name="_token" value="{{ csrf_token('battle_start_submit_' ~ battle.code) }}">
+                                <button type="submit" id="start-submit-btn"
+                                        class="pixel-btn pixel-btn-primary px-5 py-3 {% if not battle.componentType %}d-none{% endif %}">
+                                    Commencer a coder
+                                </button>
+                            </form>
+
+                            <form action="{{ path('app_battle_stop', { code: battle.code }) }}" method="post" class="d-inline-block">
+                                <input type="hidden" name="_token" value="{{ csrf_token('battle_stop_' ~ battle.code) }}">
+                                <button type="submit" class="pixel-btn pixel-btn-danger px-4"
+                                        onclick="return confirm('Arreter definitivement la battle pour tout le monde ?')">
+                                    Arreter la battle
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="pixel-badge pixel-badge-cyan d-inline-block py-2 px-4 mb-3">
+                            En attente que l'hote lance la phase de code...
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-inline-block">
+                            <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
+                            <button type="submit" class="pixel-btn pixel-btn-secondary px-4"
+                                    onclick="return confirm('Quitter la battle ?')">
+                                Quitter la battle
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'componentsBattle/_footer.html.twig' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            function showToast(message, isSolo = false) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            const topic  = 'battle_{{ battle.code }}';
+            const hubUrl = new URL('/.well-known/mercure', window.location.origin);
+            hubUrl.searchParams.append('topic', topic);
+
+            const eventSource = new EventSource(hubUrl);
+
+            eventSource.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'slot_spun') {
+                        window.dispatchEvent(new CustomEvent('battle:slot_spun', { detail: data }));
+                    }
+                    if (data.type === 'step_changed' && data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    }
+                    if (data.type === 'player_left') {
+                        showToast('Le joueur ' + data.player + ' a quitte la battle.');
+                        if (data.isSolo) {
+                            showToast('Vous etes desormais seul dans la battle (Mode Solo).', true);
+                        }
+                    }
+                    if (data.type === 'battle_stopped' && data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    }
+                } catch (err) {
+                    console.error('Erreur SSE Mercure theme :', err);
+                }
+            };
+        });
+    </script>
+{% endblock %}

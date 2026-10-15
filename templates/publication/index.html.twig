@@ -1,57 +1,67 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Publications - APPUI{% endblock %}
+{% block title %}Publications — APPUI Studio{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="bg-light min-vh-100">
-        <section class="bg-dark text-white py-5">
-            <div class="container py-4">
+    <main>
+        <section class="editorial-hero py-5">
+            <div class="container">
                 <div class="row align-items-end justify-content-between g-4">
                     <div class="col-lg-7">
-                        <span class="badge text-bg-primary rounded-pill px-3 py-2 mb-3">APPUI</span>
-                        <h1 class="display-5 fw-bold mb-3">Publications</h1>
-                        <p class="lead text-white-50 mb-0">Retrouvez toutes vos publications et partagez vos propres contenus.</p>
-                    </div>
-                    <div class="col-lg-3">
-                        <div class="input-group">
-                            <span class="input-group-text bg-white border-0">⌕</span>
-                            <input type="search" class="form-control border-0" placeholder="Rechercher" aria-label="Rechercher une publication">
+                        <div class="editorial-tag mb-2">
+                            <span>// 03. ESPACE AUTEUR</span>
                         </div>
+                        <h1 class="editorial-headline mb-3" style="font-size: clamp(2rem, 4vw, 3.2rem);">
+                            Mes <span class="serif-highlight">créations</span>
+                        </h1>
+                        <p class="editorial-lead mb-0" style="font-size: 1.05rem;">
+                            Gérez vos composants publiés, éditez le code source et administrez vos versions en ligne.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-accent">
+                            + Nouvelle publication
+                        </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="py-5">
+        <section class="py-5 mb-5 pb-5">
             <div class="container">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3" style="border-bottom: 1px solid var(--app-border);">
                     <div>
-                        <h2 class="h3 mb-1">Vos publications</h2>
-                        <p class="text-secondary mb-0">Découvrez les dernières publications de la communauté.</p>
+                        <h2 class="h4 mb-1" style="font-family: var(--font-display); color: var(--app-ink);">Vos créations</h2>
+                        <span class="small" style="color: var(--app-text-muted);">Composants dont vous êtes le propriétaire.</span>
                     </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="badge bg-white text-secondary border rounded-pill px-3 py-2">12 publications</span>
-                        <a href="{{ path('app_publication_create') }}" class="btn btn-primary rounded-pill px-4">
-                            Ajouter une publication
-                        </a>
-                    </div>
+                    <span class="editorial-badge">
+                        {{ components|length }} PUBLICATION{{ components|length > 1 ? 'S' : '' }}
+                    </span>
                 </div>
 
                 <div class="row g-4">
-                    {% for component in components %}
-                        {% include 'componentsApp/_card.html.twig' %}
-                    {% endfor %}
-
+                    {% if components is defined and components|length > 0 %}
+                        {% for component in components %}
+                            {% include 'componentsApp/_card.html.twig' with { component: component } %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="editorial-card p-5 text-center">
+                                <span class="editorial-mono text-muted mb-2 d-block">// AUCUNE PUBLICATION</span>
+                                <h3 class="h4 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Vous n'avez pas encore publié de composant</h3>
+                                <p class="small text-muted mb-4">Créez votre premier composant HTML/CSS/JS et partagez-le.</p>
+                                <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
+                                    + Créer un composant
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </section>
     </main>
 
-    <footer class="border-top py-4">
-        <div class="container text-center text-secondary">
-            <small>&copy; {{ 'now'|date('Y') }} APPUI. Tous droits réservés.</small>
-        </div>
-    </footer>
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

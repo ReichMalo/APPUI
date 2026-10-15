@@ -1,32 +1,56 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Ajouter une version - APPUI{% endblock %}
+{% block title %}Ajouter une version — {{ component.name }} — APPUI Studio{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="bg-light py-5">
+    <main class="pt-5 pb-5 mb-5">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-8">
-                    <a class="text-decoration-none" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
-                        &larr; Retour au composant
-                    </a>
-                    <h1 class="display-6 fw-bold mt-3 mb-4">Ajouter une version</h1>
+                    <div class="mb-4">
+                        <a class="editorial-btn editorial-btn-outline editorial-btn-sm mb-3" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                            Retour au composant
+                        </a>
 
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4 p-md-5">
+                        <div class="editorial-tag d-block mb-1">// VERSIONING</div>
+                        <h1 class="editorial-headline mb-2" style="font-size: 2.2rem;">
+                            Ajouter une version
+                        </h1>
+
+                        <p class="small" style="color: var(--app-text-muted);">
+                            Déployez une nouvelle itération de votre composant avec son code source et son changelog.
+                        </p>
+                    </div>
+
+                    <div class="editorial-card p-4 p-md-5">
+                        <div class="editorial-form">
                             {{ form_start(versionForm) }}
-                                {{ form_row(versionForm.version) }}
-                                {{ form_row(versionForm.code) }}
-                                {{ form_row(versionForm.changelog) }}
+                                <div class="mb-3">
+                                    {{ form_label(versionForm.version, 'Numéro de version', {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(versionForm.version, {'attr': {'class': 'form-control editorial-input editorial-mono', 'placeholder': 'ex: 1.1.0'}}) }}
+                                    {{ form_errors(versionForm.version) }}
+                                </div>
 
-                                <div class="d-flex justify-content-end gap-2 mt-4">
-                                    <a class="btn btn-outline-secondary" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                                <div class="mb-3">
+                                    {{ form_label(versionForm.code, 'Code source du composant', {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(versionForm.code, {'attr': {'class': 'form-control editorial-input editorial-mono', 'rows': 10, 'placeholder': '<div>...</div>\n<style>...</style>'}}) }}
+                                    {{ form_errors(versionForm.code) }}
+                                </div>
+
+                                <div class="mb-4">
+                                    {{ form_label(versionForm.changelog, 'Notes de version (changelog)', {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(versionForm.changelog, {'attr': {'class': 'form-control editorial-input', 'rows': 3, 'placeholder': 'Améliorations, correctifs ou nouvelles options...'}}) }}
+                                    {{ form_errors(versionForm.changelog) }}
+                                </div>
+
+                                <div class="d-flex justify-content-end align-items-center gap-2 pt-3" style="border-top: 1px solid var(--app-border);">
+                                    <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
                                         Annuler
                                     </a>
-                                    <button class="btn btn-primary" type="submit">
-                                        Ajouter la version
+                                    <button class="editorial-btn editorial-btn-primary" type="submit">
+                                        Publier la version
                                     </button>
                                 </div>
                             {{ form_end(versionForm) }}
@@ -36,4 +60,6 @@
             </div>
         </div>
     </main>
+
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

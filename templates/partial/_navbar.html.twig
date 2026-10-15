@@ -1,47 +1,89 @@
-<nav class="navbar navbar-expand-lg bg-white border-bottom">
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<nav class="editorial-navbar navbar navbar-expand-lg">
     <div class="container py-2">
-        <a class="navbar-brand fw-bold text-primary" href="{{ path('app_home') }}">APPUI</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigationPrincipale" aria-controls="navigationPrincipale" aria-expanded="false" aria-label="Afficher le menu">
-            <span class="navbar-toggler-icon"></span>
+        <a class="editorial-brand" href="{{ path('app_home') }}">
+            <span>APPUI</span>
+        </a>
+
+        <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navigationPrincipale" aria-controls="navigationPrincipale" aria-expanded="false" aria-label="Afficher le menu" style="color:var(--app-ink);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
         </button>
+
         <div class="collapse navbar-collapse" id="navigationPrincipale">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item d-flex p-2">
-                    <a class="nav-link active" aria-current="page" href="{{ path('app_home') }}">Accueil</a>
-                    <a class="nav-link" href="{{ path('app_componentPage') }}">Composants</a>
-                    <a class="nav-link" href="{{ path('app_publication') }}">Publications</a>
+            <ul class="navbar-nav mx-auto gap-lg-1 my-3 my-lg-0">
+                <li class="nav-item">
+                    <a class="editorial-nav-link {{ currentRoute == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">
+                        <span class="nav-num">00</span>
+                        <span>Accueil</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="editorial-nav-link {{ currentRoute starts with 'app_component' ? 'active' : '' }}" href="{{ path('app_componentPage') }}">
+                        <span class="nav-num">01</span>
+                        <span>Composants</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="editorial-nav-link {{ currentRoute starts with 'app_battle' ? 'active' : '' }}" href="{{ path('app_battle_lobby') }}">
+                        <span class="nav-num">02</span>
+                        <span>Battles</span>
+                        <span class="nav-live-dot" title="Arène en direct"></span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="editorial-nav-link {{ currentRoute starts with 'app_publication' ? 'active' : '' }}" href="{{ path('app_publication') }}">
+                        <span class="nav-num">03</span>
+                        <span>Publications</span>
+                    </a>
                 </li>
             </ul>
-            <div class="dropdown ms-lg-3">
-                <button
-                    class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center"
-                    type="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                    aria-label="Menu du profil"
-                    style="width: 40px; height: 40px;"
-                >
-                    {% if app.user and app.user.profileImage is defined and app.user.profileImage %}
-                        <img
-                            class="rounded-circle w-100 h-100 object-fit-cover"
-                            src="{{ app.user.profileImage }}"
-                            alt="Photo de profil"
+
+            <div class="d-flex align-items-center gap-2">
+                {% if app.user %}
+                    <div class="dropdown">
+                        <button
+                            class="editorial-btn editorial-btn-outline editorial-btn-sm d-flex align-items-center gap-2"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Menu du profil"
                         >
-                    {% else %}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4Zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.492 10.611 10.416 10 8 10c-2.416 0-3.492.611-4.168 1.332C3.154 12.01 3.001 12.75 3 12.996h10Z"/>
-                        </svg>
-                    {% endif %}
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    {% if app.user %}
-                        <li><span class="dropdown-item-text">{{ app.user.username }}</span></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ path('app_logout') }}">Se déconnecter</a></li>
-                    {% else %}
-                        <li><a class="dropdown-item" href="{{ path('app_login') }}">Se connecter</a></li>
-                    {% endif %}
-                </ul>
+                            {% if app.user.profileImage is defined and app.user.profileImage %}
+                                <img
+                                    class="rounded-circle object-fit-cover"
+                                    src="{{ app.user.profileImage }}"
+                                    alt="Photo de profil"
+                                    style="width: 20px; height: 20px;"
+                                >
+                            {% else %}
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-1 fw-bold" style="width: 20px; height: 20px; background: var(--app-accent); color: #ffffff; font-size: 0.65rem;">
+                                    {{ app.user.username|slice(0, 1)|upper }}
+                                </span>
+                            {% endif %}
+                            <span class="text-truncate editorial-mono fw-bold" style="max-width: 120px;">{{ app.user.username }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end editorial-dropdown-menu">
+                            <li><span class="dropdown-item-text">{{ app.user.username }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ path('app_publication') }}">Mes publications</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_publication_create') }}">Créer un composant</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}">Se déconnecter</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm">
+                        Connexion
+                    </a>
+                    <a href="{{ path('app_register') }}" class="editorial-btn editorial-btn-primary editorial-btn-sm">
+                        S'inscrire
+                    </a>
+                {% endif %}
             </div>
         </div>
     </div>

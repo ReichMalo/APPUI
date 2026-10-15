@@ -1,42 +1,70 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription - APPUI{% endblock %}
+{% block title %}Inscription — APPUI Studio{% endblock %}
 
 {% block body %}
-    <main class="bg-light min-vh-100 py-5">
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main class="pt-5 pb-5 mb-5 d-flex align-items-center" style="min-height: calc(100vh - 250px);">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-5">
+                <div class="col-md-6 col-lg-5 col-xl-4">
                     <div class="text-center mb-4">
-                        <a class="h3 fw-bold text-primary text-decoration-none" href="{{ path('app_home') }}">
-                            APPUI
-                        </a>
-                        <h1 class="h3 mt-4 mb-2">Créer un compte</h1>
-                        <p class="text-secondary">Inscrivez-vous pour publier vos composants.</p>
+                        <span class="editorial-tag mb-1">// NOUVEAU PROFIL</span>
+                        <h1 class="h3 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Créer un compte</h1>
+                        <p class="small" style="color: var(--app-text-muted);">Rejoignez les artisans du code frontend sur AppUI.</p>
                     </div>
 
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4">
+                    <div class="editorial-card p-4">
+                        <div class="editorial-form">
                             {{ form_start(registrationForm) }}
-                                {{ form_row(registrationForm.username) }}
-                                {{ form_row(registrationForm.email) }}
-                                {{ form_row(registrationForm.plainPassword.first) }}
-                                {{ form_row(registrationForm.plainPassword.second) }}
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.username, null, {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(registrationForm.username, {'attr': {'class': 'form-control editorial-input'}}) }}
+                                    {{ form_errors(registrationForm.username) }}
+                                </div>
 
-                                <button class="btn btn-primary w-100 mt-2" type="submit">
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.email, null, {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control editorial-input'}}) }}
+                                    {{ form_errors(registrationForm.email) }}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.plainPassword.first, null, {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(registrationForm.plainPassword.first, {'attr': {'class': 'form-control editorial-input'}}) }}
+                                    {{ form_errors(registrationForm.plainPassword.first) }}
+                                </div>
+
+                                <div class="mb-4">
+                                    {{ form_label(registrationForm.plainPassword.second, null, {'label_attr': {'class': 'editorial-label'}}) }}
+                                    {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'form-control editorial-input'}}) }}
+                                    {{ form_errors(registrationForm.plainPassword.second) }}
+                                </div>
+
+                                <button class="editorial-btn editorial-btn-primary w-100" type="submit">
                                     Créer mon compte
                                 </button>
                             {{ form_end(registrationForm) }}
                         </div>
+
+                        <div class="pt-3 mt-4 text-center small" style="border-top: 1px solid var(--app-border); color: var(--app-text-muted);">
+                            Déjà inscrit ?
+                            <a href="{{ path('app_login') }}" class="fw-bold text-decoration-none" style="color: var(--app-accent);">
+                                Se connecter
+                            </a>
+                        </div>
                     </div>
 
                     <p class="text-center mt-4">
-                        <a class="text-decoration-none" href="{{ path('app_login') }}">
-                            Déjà inscrit ? Se connecter
+                        <a class="editorial-mono small text-decoration-none" style="color: var(--app-text-dim);" href="{{ path('app_home') }}">
+                            Retour à l'accueil
                         </a>
                     </p>
                 </div>
             </div>
         </div>
     </main>
+
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

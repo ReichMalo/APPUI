@@ -1,0 +1,81 @@
+{# Éditeur HTML / CSS / JS avec support complet de la touche Tab et commutation d'onglets #}
+<div class="d-flex gap-2 mb-3" id="editorTabs" role="tablist">
+    <button class="editor-tab-btn active" data-tab="tab-html" type="button">HTML</button>
+    <button class="editor-tab-btn" data-tab="tab-css" type="button">CSS</button>
+    <button class="editor-tab-btn" data-tab="tab-js" type="button">JS</button>
+</div>
+
+<style>
+    .code-textarea {
+        background-color: #ffffff !important;
+        color: var(--pixel-ink) !important;
+        border: 2px solid var(--pixel-border) !important;
+        border-radius: 2px !important;
+        font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+        font-size: 0.9rem !important;
+        line-height: 1.5 !important;
+        tab-size: 4;
+    }
+    .code-textarea:focus {
+        border-color: var(--pixel-accent) !important;
+        box-shadow: 3px 3px 0px var(--pixel-accent) !important;
+        outline: none !important;
+    }
+    .code-pane {
+        display: none;
+    }
+    .code-pane.active {
+        display: block;
+    }
+</style>
+
+<div class="tab-content">
+    <div class="code-pane active" id="tab-html">
+        <textarea name="html" id="code-html" class="form-control code-textarea" rows="16" spellcheck="false"
+                  placeholder="<button class=&quot;my-btn&quot;>Cliquez-moi</button>"></textarea>
+    </div>
+    <div class="code-pane" id="tab-css">
+        <textarea name="css" id="code-css" class="form-control code-textarea" rows="16" spellcheck="false"
+                  placeholder=".my-btn { padding: 1rem 2rem; }"></textarea>
+    </div>
+    <div class="code-pane" id="tab-js">
+        <textarea name="js" id="code-js" class="form-control code-textarea" rows="16" spellcheck="false"
+                  placeholder="document.querySelector('.my-btn').addEventListener('click', () => {});"></textarea>
+    </div>
+</div>
+
+<script>
+(function() {
+    const tabButtons = document.querySelectorAll('#editorTabs [data-tab]');
+    const panes = document.querySelectorAll('.code-pane');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            tabButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const targetId = this.getAttribute('data-tab');
+            panes.forEach(pane => {
+                pane.classList.toggle('active', pane.id === targetId);
+            });
+        });
+    });
+
+    const textareas = document.querySelectorAll('.code-textarea');
+    textareas.forEach(textarea => {
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+
+                this.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+    });
+})();
+</script>

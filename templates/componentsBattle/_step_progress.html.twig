@@ -1,0 +1,13 @@
+{# params : current (1-5) #}
+{% set steps = ['Lobby', 'Theme', 'Depot', 'Vote', 'Resultats'] %}
+<ol class="list-unstyled d-flex flex-wrap gap-2 justify-content-lg-end mb-0">
+    {% for step in steps %}
+        {% set n = loop.index %}
+        <li>
+            <span class="pixel-badge
+                {{ n == current ? 'pixel-badge-pink' : (n < current ? 'pixel-badge-green' : 'pixel-badge-cyan opacity-75') }}">
+                {{ n }}. {{ step|upper }}
+            </span>
+        </li>
+    {% endfor %}
+</ol>

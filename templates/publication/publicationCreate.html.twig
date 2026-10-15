@@ -1,94 +1,91 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Créer un composant - APPUI{% endblock %}
+{% block title %}Créer un composant — APPUI Studio{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="bg-light py-5">
+    <main class="pt-5 pb-5 mb-5">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-8">
-
                     <div class="mb-4">
-                        <a class="text-decoration-none" href="{{ path('app_publication') }}">
+                        <a class="editorial-btn editorial-btn-outline editorial-btn-sm mb-3" href="{{ path('app_publication') }}">
                             Retour à mes publications
                         </a>
 
-                        <h1 class="display-6 fw-bold mt-3 mb-2">
+                        <div class="editorial-tag d-block mb-1">// NOUVEAU PROJET</div>
+                        <h1 class="editorial-headline mb-2" style="font-size: 2.2rem;">
                             Créer un composant
                         </h1>
 
-                        <p class="text-secondary mb-0">
-                            Renseignez les informations de votre nouveau composant.
+                        <p class="small" style="color: var(--app-text-muted);">
+                            Renseignez les métadonnées et injectez le code brut de votre première version.
                         </p>
                     </div>
 
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4 p-md-5">
-
+                    <div class="editorial-card p-4 p-md-5">
+                        <div class="editorial-form">
                             {{ form_start(componentForm) }}
+                                <div class="editorial-section-tag mb-3">// 01. INFORMATIONS GÉNÉRALES</div>
 
-                                <h2 class="h4 mb-4">
-                                    Informations générales
-                                </h2>
+                                <div class="mb-3">
+                                    {{ form_row(componentForm.name, {'attr': {'class': 'form-control editorial-input'}}) }}
+                                </div>
 
-                                {{ form_row(componentForm.name) }}
+                                <div class="mb-3">
+                                    {{ form_row(componentForm.description, {'attr': {'class': 'form-control editorial-input', 'rows': 3}}) }}
+                                </div>
 
-                                {{ form_row(componentForm.description) }}
-
-                                <div class="row">
+                                <div class="row g-3 mb-3">
                                     <div class="col-md-6">
-                                        {{ form_row(componentForm.status) }}
+                                        {{ form_row(componentForm.status, {'attr': {'class': 'form-select editorial-input'}}) }}
                                     </div>
-
                                     <div class="col-md-6">
-                                        {{ form_row(componentForm.category) }}
+                                        {{ form_row(componentForm.category, {'attr': {'class': 'form-select editorial-input'}}) }}
                                     </div>
                                 </div>
 
-                                {{ form_row(componentForm.tags) }}
+                                <div class="mb-4">
+                                    {{ form_row(componentForm.tags, {'attr': {'class': 'form-select editorial-input'}}) }}
+                                </div>
 
-                                <hr class="my-4">
+                                <hr class="my-4" style="border-color: var(--app-border);">
 
-                                <h2 class="h4 mb-2">
-                                    Première version
-                                </h2>
-
-                                <p class="text-secondary mb-4">
-                                    Cette version sera créée avec le composant.
+                                <div class="editorial-section-tag mb-1">// 02. PREMIÈRE VERSION</div>
+                                <p class="small mb-4" style="color: var(--app-text-muted);">
+                                    Code HTML, CSS et JavaScript compilé ou balisé qui sera rendu dans le bac à sable.
                                 </p>
 
-                                {{ form_row(versionForm.version) }}
+                                <div class="mb-3">
+                                    {{ form_row(versionForm.version, {'attr': {'class': 'form-control editorial-input editorial-mono'}}) }}
+                                </div>
 
-                                {{ form_row(versionForm.code) }}
+                                <div class="mb-3">
+                                    {{ form_row(versionForm.code, {'attr': {'class': 'form-control editorial-input editorial-mono', 'rows': 8, 'placeholder': '<div class="my-component">...</div>\n<style>...</style>'}}) }}
+                                </div>
 
-                                {{ form_row(versionForm.changelog) }}
+                                <div class="mb-4">
+                                    {{ form_row(versionForm.changelog, {'attr': {'class': 'form-control editorial-input', 'rows': 2}}) }}
+                                </div>
 
-                                <div class="d-flex justify-content-end gap-2 mt-4">
-                                    <a
-                                        class="btn btn-outline-secondary"
-                                        href="{{ path('app_publication') }}"
-                                    >
+                                <div class="d-flex justify-content-end align-items-center gap-2 pt-3" style="border-top: 1px solid var(--app-border);">
+                                    <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication') }}">
                                         Annuler
                                     </a>
-
-                                    <button
-                                        class="btn btn-primary"
-                                        type="submit"
-                                    >
-                                        Créer le composant
+                                    <button class="editorial-btn editorial-btn-primary" type="submit">
+                                        Publier le composant
                                     </button>
                                 </div>
 
                                 {{ form_rest(versionForm) }}
                             {{ form_end(componentForm) }}
-
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
     </main>
+
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

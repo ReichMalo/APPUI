@@ -1,34 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ component.name }} - APPUI{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .component-detail-preview {
-            height: min(68vh, 680px);
-            min-height: 420px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .component-detail-preview iframe {
-            background: #fff;
-            border: 0;
-            height: 100%;
-            left: 0;
-            position: absolute;
-            top: 0;
-            transform-origin: top left;
-            width: 100%;
-        }
-
-        .version-button.active {
-            background-color: var(--bs-primary);
-            color: #fff;
-        }
-    </style>
-{% endblock %}
+{% block title %}{{ component.name }} — APPUI Studio{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
@@ -37,4 +9,6 @@
         component: component,
         back_route: 'app_componentPage'
     } %}
+
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

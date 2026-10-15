@@ -1,0 +1,191 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vote - UI Battle{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+    {% include 'componentsBattle/_battle_styles.html.twig' %}
+
+    <main class="battle-main">
+        {% include 'componentsBattle/_hero.html.twig' with {
+            title: 'Phase de vote',
+            subtitle: 'Battle ' ~ battle.code ~ ' : evaluez les composants des adversaires.',
+            current: 4
+        } %}
+
+        {# Conteneur de toasts #}
+        <div id="toast-container" class="pixel-toast-container"></div>
+
+        <section class="py-5">
+            <div class="container">
+
+                {% if hasVoted is defined and hasVoted %}
+                    {# Attente des autres votes #}
+                    <div class="pixel-card text-center py-5 px-4 mb-4 mx-auto" style="max-width:680px;">
+                        <div class="pixel-badge pixel-badge-cyan d-inline-block mb-3">VOTE ENREGISTRE</div>
+                        <h2 class="pixel-title h4 mb-3">Vote valide</h2>
+                        <p class="mb-3" style="color:var(--pixel-text-dim);">
+                            En attente que les autres joueurs votent...
+                        </p>
+                        <div class="mb-3">
+                            <span id="countdown-badge-waiting" class="pixel-timer">Temps : ...</span>
+                        </div>
+                        <div class="d-inline-block pixel-badge pixel-badge-pink px-4 py-2 fs-6 mb-4" id="voted-counter">
+                            {{ votedCount }} / {{ totalCount }} joueurs ont vote
+                        </div>
+
+                        <div class="mt-4">
+                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
+                                <button type="submit" class="pixel-btn pixel-btn-secondary px-4"
+                                        onclick="return confirm('Quitter la battle ?')">
+                                    Quitter la battle
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                {% else %}
+                    {# Formulaire de vote #}
+                    <form id="vote-form" action="{{ path('app_battle_vote', { code: battle.code }) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('battle_vote_' ~ battle.code) }}">
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                            <div>
+                                <h2 class="pixel-title h5 mb-2">Composants en lice</h2>
+                                <p class="mb-0" style="color:var(--pixel-text-dim);">Votre propre composant est exclu. Votez pour le meilleur travail.</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="pixel-badge pixel-badge-cyan">
+                                    {{ submissions|length }} composant{{ submissions|length > 1 ? 's' : '' }}
+                                </span>
+                                <span id="countdown-badge" class="pixel-timer">Temps : ...</span>
+                            </div>
+                        </div>
+
+                        {% if submissions is empty %}
+                            <div class="pixel-card text-center py-5">
+                                <p class="mb-0" style="color: var(--pixel-text-dim);">Aucun composant adverse disponible pour le vote.</p>
+                            </div>
+                        {% else %}
+                            <div class="row g-4">
+                                {% for submission in submissions %}
+                                    {% include 'componentsBattle/_submission_card.html.twig' %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-5">
+                            <button type="button" class="pixel-btn pixel-btn-secondary px-4"
+                                    onclick="if(confirm('Quitter la battle ?')) document.getElementById('leave-battle-form').submit();">
+                                Quitter la battle
+                            </button>
+
+                            {% if submissions is not empty %}
+                                <button type="submit" class="pixel-btn pixel-btn-primary px-5 py-3">
+                                    Confirmer mon vote
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <form id="leave-battle-form" action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-none">
+                        <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
+                    </form>
+                {% endif %}
+
+            </div>
+        </section>
+    </main>
+
+    {% include 'componentsBattle/_footer.html.twig' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            function showToast(message, isSolo = false) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            // Countdown 2 min
+            let secondsLeft = {{ secondsLeft ?? 120 }};
+
+            function updateCountdown() {
+                const badges = [
+                    document.getElementById('countdown-badge'),
+                    document.getElementById('countdown-badge-waiting')
+                ].filter(Boolean);
+
+                if (badges.length === 0) return;
+
+                const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+                const s = (secondsLeft % 60).toString().padStart(2, '0');
+                badges.forEach(b => {
+                    b.textContent = 'Temps : ' + m + ':' + s;
+                    if (secondsLeft <= 30) {
+                        b.classList.add('urgent');
+                    }
+                });
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    badges.forEach(b => { b.textContent = 'Temps : 00:00 (Fini)'; });
+                    setTimeout(() => {
+                        window.location.href = '{{ path('app_battle_results', { code: battle.code }) }}';
+                    }, 1000);
+                }
+                secondsLeft--;
+            }
+
+            const countdownInterval = setInterval(updateCountdown, 1000);
+            updateCountdown();
+
+            // Mercure
+            const topic  = 'battle_{{ battle.code }}';
+            const hubUrl = new URL('/.well-known/mercure', window.location.origin);
+            hubUrl.searchParams.append('topic', topic);
+
+            const eventSource = new EventSource(hubUrl);
+            eventSource.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+
+                    if (data.type === 'step_changed' && data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    }
+
+                    if (data.type === 'player_voted') {
+                        const counter = document.getElementById('voted-counter');
+                        if (counter) {
+                            counter.textContent = data.votedCount + ' / ' + data.totalCount + ' joueurs ont vote';
+                        }
+                    }
+
+                    if (data.type === 'player_left') {
+                        showToast('Le joueur ' + data.player + ' a quitte la battle.');
+                        if (data.isSolo) {
+                            showToast('Vous etes desormais seul dans la battle (Mode Solo).', true);
+                        }
+                    }
+
+                    if (data.type === 'battle_stopped' && data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    }
+                } catch (err) {
+                    console.error('Erreur SSE Mercure vote :', err);
+                }
+            };
+        });
+    </script>
+{% endblock %}
