@@ -24,7 +24,7 @@ RUN <<-EOF
 		git
 	install-php-extensions \
 		@composer \
-		apcu \
+		krakjoe/apcu@v5.1.28 \
 		intl \
 		opcache \
 		zip

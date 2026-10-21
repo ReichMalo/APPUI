@@ -1,0 +1,52 @@
+{% if maxPages > 1 %}
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-5" aria-label="Pagination des composants">
+        {# Bouton précédent #}
+        {% if currentPage > 1 %}
+            <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': currentPage - 1})) }}"
+               class="editorial-btn editorial-btn-outline editorial-btn-sm"
+               style="font-size: 0.8rem; padding: 0.4rem 0.9rem;">
+                &larr; Précédent
+            </a>
+        {% else %}
+            <span class="editorial-btn editorial-btn-outline editorial-btn-sm opacity-50 disabled"
+                  style="font-size: 0.8rem; padding: 0.4rem 0.9rem; pointer-events: none;">
+                &larr; Précédent
+            </span>
+        {% endif %}
+
+        {# Numéros de page #}
+        <div class="d-flex align-items-center gap-1 mx-2">
+            {% for p in 1..maxPages %}
+                {% if p == currentPage %}
+                    <span class="editorial-badge" style="background: var(--app-ink); color: var(--app-surface); border-color: var(--app-ink); font-size: 0.8rem; padding: 0.45rem 0.8rem;">
+                        {{ p }}
+                    </span>
+                {% elseif p <= 2 or p > maxPages - 2 or (p >= currentPage - 1 and p <= currentPage + 1) %}
+                    <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': p})) }}"
+                       class="editorial-btn editorial-btn-outline editorial-btn-sm"
+                       style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">
+                        {{ p }}
+                    </a>
+                {% elseif p == 3 and currentPage > 4 %}
+                    <span class="editorial-mono px-1" style="color: var(--app-text-dim);">...</span>
+                {% elseif p == maxPages - 2 and currentPage < maxPages - 3 %}
+                    <span class="editorial-mono px-1" style="color: var(--app-text-dim);">...</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {# Bouton suivant #}
+        {% if currentPage < maxPages %}
+            <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': currentPage + 1})) }}"
+               class="editorial-btn editorial-btn-outline editorial-btn-sm"
+               style="font-size: 0.8rem; padding: 0.4rem 0.9rem;">
+                Suivant &rarr;
+            </a>
+        {% else %}
+            <span class="editorial-btn editorial-btn-outline editorial-btn-sm opacity-50 disabled"
+                  style="font-size: 0.8rem; padding: 0.4rem 0.9rem; pointer-events: none;">
+                Suivant &rarr;
+            </span>
+        {% endif %}
+    </nav>
+{% endif %}

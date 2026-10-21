@@ -68,10 +68,15 @@
                             <span class="text-truncate editorial-mono fw-bold" style="max-width: 120px;">{{ app.user.username }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end editorial-dropdown-menu">
-                            <li><span class="dropdown-item-text">{{ app.user.username }}</span></li>
+                            <li><span class="dropdown-item-text fw-bold">{{ app.user.username }}</span></li>
                             <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ path('app_profile') }}">Mon profil</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_publication') }}">Mes publications</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_publication_create') }}">Créer un composant</a></li>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item fw-bold text-primary" href="{{ path('app_admin') }}">Administration</a></li>
+                            {% endif %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}">Se déconnecter</a></li>
                         </ul>

@@ -30,6 +30,9 @@ class Component
     #[ORM\Column(length: 30)]
     private ?string $status = null;
 
+    #[ORM\Column(length: 50, nullable: true, enumType: \App\Enum\ComponentType::class)]
+    private ?\App\Enum\ComponentType $type = null;
+
     #[ORM\ManyToOne(inversedBy: 'components')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Category $category = null;
@@ -130,6 +133,18 @@ class Component
     public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getType(): ?\App\Enum\ComponentType
+    {
+        return $this->type;
+    }
+
+    public function setType(?\App\Enum\ComponentType $type): static
+    {
+        $this->type = $type;
 
         return $this;
     }

@@ -39,8 +39,8 @@ security:
         - { path: ^/battle/create$, roles: ROLE_USER }
         - { path: ^/battle/join$, roles: ROLE_USER }
         - { path: ^/battle/room, roles: ROLE_USER }
-        - { path: ^/me/publication, roles: ROLE_USER }
-        # - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/me, roles: ROLE_USER }
+        - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:
     security:

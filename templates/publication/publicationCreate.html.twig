@@ -14,7 +14,6 @@
                             Retour à mes publications
                         </a>
 
-                        <div class="editorial-tag d-block mb-1">// NOUVEAU PROJET</div>
                         <h1 class="editorial-headline mb-2" style="font-size: 2.2rem;">
                             Créer un composant
                         </h1>
@@ -24,10 +23,10 @@
                         </p>
                     </div>
 
-                    <div class="editorial-card p-4 p-md-5">
+                    <div class="editorial-card p-4 p-md-5" style="transform: none !important; box-shadow: var(--app-shadow) !important;">
                         <div class="editorial-form">
                             {{ form_start(componentForm) }}
-                                <div class="editorial-section-tag mb-3">// 01. INFORMATIONS GÉNÉRALES</div>
+                                <div class="editorial-section-tag mb-3">01. INFORMATIONS GÉNÉRALES</div>
 
                                 <div class="mb-3">
                                     {{ form_row(componentForm.name, {'attr': {'class': 'form-control editorial-input'}}) }}
@@ -42,17 +41,22 @@
                                         {{ form_row(componentForm.status, {'attr': {'class': 'form-select editorial-input'}}) }}
                                     </div>
                                     <div class="col-md-6">
-                                        {{ form_row(componentForm.category, {'attr': {'class': 'form-select editorial-input'}}) }}
+                                        {{ form_row(componentForm.type, {'attr': {'class': 'form-select editorial-input'}}) }}
                                     </div>
                                 </div>
 
-                                <div class="mb-4">
-                                    {{ form_row(componentForm.tags, {'attr': {'class': 'form-select editorial-input'}}) }}
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.category, {'attr': {'class': 'form-select editorial-input'}}) }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form_row(componentForm.tags, {'attr': {'class': 'form-select editorial-input'}}) }}
+                                    </div>
                                 </div>
 
                                 <hr class="my-4" style="border-color: var(--app-border);">
 
-                                <div class="editorial-section-tag mb-1">// 02. PREMIÈRE VERSION</div>
+                                <div class="editorial-section-tag mb-1">02. PREMIÈRE VERSION</div>
                                 <p class="small mb-4" style="color: var(--app-text-muted);">
                                     Code HTML, CSS et JavaScript compilé ou balisé qui sera rendu dans le bac à sable.
                                 </p>

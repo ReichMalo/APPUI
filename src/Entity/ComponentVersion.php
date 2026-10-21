@@ -6,6 +6,8 @@ use App\Repository\ComponentVersionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use Symfony\Component\Validator\Constraints as Assert;
+
 #[ORM\Entity(repositoryClass: ComponentVersionRepository::class)]
 #[ORM\UniqueConstraint(
     name: 'component_version_unique',
@@ -19,9 +21,15 @@ class ComponentVersion
     private ?int $id = null;
 
     #[ORM\Column(length: 30)]
+    #[Assert\NotBlank(message: 'Le numéro de version est obligatoire.')]
+    #[Assert\Regex(
+        pattern: '/^v?[0-9]+(\.[0-9]+){1,2}(-[a-zA-Z0-9._-]+)?$/',
+        message: 'Le format de version est invalide. Respectez le format sémantique (ex: 1.0.0, 1.1.0, 2.0.1).'
+    )]
     private ?string $version = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'Le code source du composant est obligatoire.')]
     private ?string $code = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

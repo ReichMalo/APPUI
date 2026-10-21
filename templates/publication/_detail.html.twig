@@ -32,7 +32,7 @@
             </a>
             <div class="d-flex align-items-center gap-2">
                 <a class="editorial-btn editorial-btn-primary editorial-btn-sm" href="{{ path('app_publication_edit', { slug: component.slug }) }}">
-                    Éditer le composant
+                    Changer les infos
                 </a>
                 <a
                     class="editorial-btn editorial-btn-outline editorial-btn-sm text-danger"
@@ -49,7 +49,7 @@
                 <div class="editorial-card p-3 p-md-4">
                     <div class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom: 1px solid var(--app-border);">
                         <div>
-                            <span class="editorial-mono small" style="color: var(--app-text-dim);">// MON COMPOSANT</span>
+                            <span class="editorial-mono small" style="color: var(--app-text-dim);">MON COMPOSANT</span>
                             <h1 class="h3 mb-0" style="font-family: var(--font-display); color: var(--app-ink);">{{ component.name }}</h1>
                         </div>
                         <span class="editorial-badge {{ component.status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
@@ -57,7 +57,21 @@
                         </span>
                     </div>
 
-                    <div class="component-detail-preview" data-detail-preview>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Mode d'affichage">
+                            <button type="button" class="editorial-btn editorial-btn-primary editorial-btn-sm" id="btnViewPreview">
+                                Aperçu
+                            </button>
+                            <button type="button" class="editorial-btn editorial-btn-outline editorial-btn-sm" id="btnViewCode">
+                                Afficher le code
+                            </button>
+                        </div>
+                        <button type="button" class="editorial-btn editorial-btn-outline editorial-btn-sm" id="btnCopyCode" title="Copier le code source de cette version">
+                            <span id="copyIcon">📋</span> <span id="copyText">Copier le code</span>
+                        </button>
+                    </div>
+
+                    <div class="component-detail-preview" data-detail-preview id="previewWrapper">
                         <iframe
                             title="Prévisualisation de {{ component.name }}"
                             sandbox="allow-scripts"
@@ -68,12 +82,22 @@
                             AUCUNE PRÉVISUALISATION DISPONIBLE
                         </div>
                     </div>
+
+                    <div id="codeWrapper" class="d-none" style="background: #111b1e; border: 2px solid var(--app-border); border-radius: var(--app-radius-sm); overflow: hidden;">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="border-color: rgba(255,255,255,0.1) !important; background: rgba(0,0,0,0.2);">
+                            <span class="editorial-mono small" style="color: #94a3b8; font-size: 0.75rem;">CODE SOURCE (HTML / CSS / JS)</span>
+                            <span class="editorial-badge" id="currentVersionBadge" style="font-size: 0.65rem; border-color: var(--app-accent); color: var(--app-accent);">
+                                v{{ latestVer ? latestVer.version : '1.0.0' }}
+                            </span>
+                        </div>
+                        <pre class="p-3 m-0" style="max-height: 480px; overflow: auto; color: #f8fafc; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.85rem; line-height: 1.6; white-space: pre-wrap;"><code id="codeContent">{{ initialCode }}</code></pre>
+                    </div>
                 </div>
             </div>
 
             <div class="col-lg-4">
                 <div class="editorial-card p-4 mb-4">
-                    <span class="editorial-section-tag">// MÉTADONNÉES</span>
+                    <span class="editorial-section-tag">MÉTADONNÉES</span>
                     <h2 class="h5 mb-3" style="font-family: var(--font-display); color: var(--app-ink);">À propos</h2>
                     <p class="small mb-3" style="color: var(--app-text-muted); line-height: 1.6;">
                         {{ component.description|default('Aucune description renseignée.') }}
@@ -98,7 +122,7 @@
                 <div class="editorial-card p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <span class="editorial-section-tag mb-0">// CYCLE DE VIE</span>
+                            <span class="editorial-section-tag mb-0">CYCLE DE VIE</span>
                             <h2 class="h5 mb-0" style="font-family: var(--font-display); color: var(--app-ink);">Versions</h2>
                         </div>
                         <a class="editorial-btn editorial-btn-outline editorial-btn-sm" style="font-size: 0.68rem; padding: 0.3rem 0.6rem;" href="{{ path('app_publication_version_add', { slug: component.slug }) }}">
@@ -143,46 +167,101 @@
 
 <script>
     (() => {
-        const preview = document.querySelector('[data-detail-preview]');
-        const frame = preview?.querySelector('[data-preview-frame]');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const codeWrapper = document.getElementById('codeWrapper');
+        const frame = previewWrapper?.querySelector('[data-preview-frame]');
+        const codeContent = document.getElementById('codeContent');
+        const versionBadge = document.getElementById('currentVersionBadge');
+        const btnViewPreview = document.getElementById('btnViewPreview');
+        const btnViewCode = document.getElementById('btnViewCode');
+        const btnCopyCode = document.getElementById('btnCopyCode');
+        const copyText = document.getElementById('copyText');
+        const copyIcon = document.getElementById('copyIcon');
         const buttons = [...document.querySelectorAll('[data-version-button]')];
 
-        if (!preview || !frame || buttons.length === 0) {
-            return;
-        }
+        let currentCode = buttons.length > 0 ? (buttons[0].dataset.code || '') : (codeContent?.textContent || '');
 
         const renderPreview = (code) => {
-            frame.srcdoc = `
-                <!doctype html>
-                <html>
-                    <head>
-                        <meta name="viewport" content="width=device-width, initial-scale=1">
-                        <style>
-                            * { box-sizing: border-box; }
-                            html, body { margin: 0; min-height: 100%; }
-                            body {
-                                align-items: center;
-                                display: flex;
-                                justify-content: center;
-                                min-height: 100vh;
-                                padding: 32px;
-                                font-family: system-ui, sans-serif;
-                            }
-                        </style>
-                    </head>
-                    <body>${code}</body>
-                </html>
-            `;
+            if (frame) {
+                frame.srcdoc = `
+                    <!doctype html>
+                    <html>
+                        <head>
+                            <meta name="viewport" content="width=device-width, initial-scale=1">
+                            <style>
+                                * { box-sizing: border-box; }
+                                html, body { margin: 0; min-height: 100%; }
+                                body {
+                                    align-items: center;
+                                    display: flex;
+                                    justify-content: center;
+                                    min-height: 100vh;
+                                    padding: 32px;
+                                    font-family: system-ui, sans-serif;
+                                }
+                            </style>
+                        </head>
+                        <body>${code}</body>
+                    </html>
+                `;
+            }
         };
 
+        const updateActiveCode = (code, versionNumber) => {
+            currentCode = code;
+            if (codeContent) {
+                codeContent.textContent = code;
+            }
+            if (versionBadge && versionNumber) {
+                versionBadge.textContent = 'v' + versionNumber;
+            }
+            renderPreview(code);
+        };
+
+        // Toggle Vue Aperçu
+        btnViewPreview?.addEventListener('click', () => {
+            previewWrapper?.classList.remove('d-none');
+            codeWrapper?.classList.add('d-none');
+            btnViewPreview.className = 'editorial-btn editorial-btn-primary editorial-btn-sm';
+            btnViewCode.className = 'editorial-btn editorial-btn-outline editorial-btn-sm';
+        });
+
+        // Toggle Vue Code
+        btnViewCode?.addEventListener('click', () => {
+            previewWrapper?.classList.add('d-none');
+            codeWrapper?.classList.remove('d-none');
+            btnViewCode.className = 'editorial-btn editorial-btn-primary editorial-btn-sm';
+            btnViewPreview.className = 'editorial-btn editorial-btn-outline editorial-btn-sm';
+        });
+
+        // Copier le code
+        btnCopyCode?.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(currentCode);
+                if (copyText) copyText.textContent = 'Copié !';
+                if (copyIcon) copyIcon.textContent = '✓';
+                btnCopyCode.style.borderColor = 'var(--app-accent)';
+                setTimeout(() => {
+                    if (copyText) copyText.textContent = 'Copier le code';
+                    if (copyIcon) copyIcon.textContent = '📋';
+                    btnCopyCode.style.borderColor = '';
+                }, 2000);
+            } catch (err) {
+                console.error('Erreur copie presse-papier :', err);
+            }
+        });
+
+        // Clic sur versions
         buttons.forEach((button) => {
             button.addEventListener('click', () => {
                 buttons.forEach((item) => item.classList.remove('active'));
                 button.classList.add('active');
-                renderPreview(button.dataset.code || '');
+                updateActiveCode(button.dataset.code || '', button.dataset.version || '');
             });
         });
 
-        renderPreview(buttons[0].dataset.code || '');
+        if (buttons.length > 0) {
+            updateActiveCode(buttons[0].dataset.code || '', buttons[0].dataset.version || '');
+        }
     })();
 </script>

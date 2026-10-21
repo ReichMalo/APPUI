@@ -14,7 +14,7 @@
                             Retour au composant
                         </a>
 
-                        <div class="editorial-tag d-block mb-1">// VERSIONING</div>
+                        <div class="editorial-tag d-block mb-1">VERSIONING</div>
                         <h1 class="editorial-headline mb-2" style="font-size: 2.2rem;">
                             Ajouter une version
                         </h1>
@@ -29,19 +29,41 @@
                             {{ form_start(versionForm) }}
                                 <div class="mb-3">
                                     {{ form_label(versionForm.version, 'Numéro de version', {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(versionForm.version, {'attr': {'class': 'form-control editorial-input editorial-mono', 'placeholder': 'ex: 1.1.0'}}) }}
+                                    {{ form_widget(versionForm.version, {'attr': {
+                                        'class': 'form-control editorial-input editorial-mono',
+                                        'placeholder': latestVersion ? 'Dernière version : ' ~ latestVersion.version ~ ' (ex: 1.1.0)' : 'ex: 1.0.0'
+                                    }}) }}
+                                    <div class="form-text small" style="color: var(--app-text-dim);">
+                                        Format sémantique obligatoire (ex: 1.1.0, 2.0.0, 1.0.1).
+                                    </div>
                                     {{ form_errors(versionForm.version) }}
                                 </div>
 
                                 <div class="mb-3">
-                                    {{ form_label(versionForm.code, 'Code source du composant', {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(versionForm.code, {'attr': {'class': 'form-control editorial-input editorial-mono', 'rows': 10, 'placeholder': '<div>...</div>\n<style>...</style>'}}) }}
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        {{ form_label(versionForm.code, 'Code source du composant', {'label_attr': {'class': 'editorial-label mb-0'}}) }}
+                                        {% if latestVersion and latestVersion.code %}
+                                            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" id="btnPrefillCode" style="font-size: 0.75rem; color: var(--app-accent);">
+                                                &darr; Charger le code précédent
+                                            </button>
+                                            <template id="previousCodeTemplate">{{ latestVersion.code }}</template>
+                                        {% endif %}
+                                    </div>
+                                    {{ form_widget(versionForm.code, {'attr': {
+                                        'class': 'form-control editorial-input editorial-mono',
+                                        'rows': 12,
+                                        'placeholder': latestVersion ? latestVersion.code : '<div>...</div>\n<style>...</style>'
+                                    }}) }}
                                     {{ form_errors(versionForm.code) }}
                                 </div>
 
                                 <div class="mb-4">
                                     {{ form_label(versionForm.changelog, 'Notes de version (changelog)', {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(versionForm.changelog, {'attr': {'class': 'form-control editorial-input', 'rows': 3, 'placeholder': 'Améliorations, correctifs ou nouvelles options...'}}) }}
+                                    {{ form_widget(versionForm.changelog, {'attr': {
+                                        'class': 'form-control editorial-input',
+                                        'rows': 3,
+                                        'placeholder': latestVersion and latestVersion.changelog ? 'Précédent : ' ~ latestVersion.changelog : 'Améliorations, correctifs ou nouvelles options...'
+                                    }}) }}
                                     {{ form_errors(versionForm.changelog) }}
                                 </div>
 
@@ -62,4 +84,17 @@
     </main>
 
     {% include 'partial/_footer.html.twig' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn = document.getElementById('btnPrefillCode');
+            const tpl = document.getElementById('previousCodeTemplate');
+            const codeInput = document.getElementById('{{ versionForm.code.vars.id }}');
+            if (btn && tpl && codeInput) {
+                btn.addEventListener('click', function () {
+                    codeInput.value = tpl.content.textContent;
+                });
+            }
+        });
+    </script>
 {% endblock %}
