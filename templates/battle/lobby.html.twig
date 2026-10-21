@@ -186,7 +186,10 @@
                                                id="battle-code"
                                                name="code"
                                                placeholder="EX: ABC123"
+                                               minlength="6"
                                                maxlength="6"
+                                               pattern="[A-Za-z0-9]{6}"
+                                               title="Le code d'invitation doit comporter exactement 6 caractères alphanumériques"
                                                required
                                                style="font-family:'Unbounded',monospace; font-size:0.85rem; border:2px solid var(--pixel-border);"
                                                {{ (activeBattle is defined and activeBattle is not null) ? 'disabled' : '' }}>
@@ -276,6 +279,80 @@
                         setTimeout(() => toast.remove(), 500);
                     }, 5000);
                 }
+
+                function escapeHtml(str) {
+                    const div = document.createElement('div');
+                    div.textContent = str;
+                    return div.innerHTML;
+                }
+
+                // Polling toutes les 2.5 secondes pour synchroniser les participants et le compteur (complément Mercure SSE)
+                const participantsUrl = '{{ path('app_battle_room_participants', { code: battle.code }) }}';
+
+                async function syncParticipants() {
+                    try {
+                        const response = await fetch(participantsUrl, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (!response.ok) return;
+
+                        const data = await response.json();
+                        if (!data || !data.success) return;
+
+                        // Si la battle n'est plus en attente (transition vers theme ou finished), basculer
+                        if (data.status && data.status !== 'waiting') {
+                            window.location.reload();
+                            return;
+                        }
+
+                        // Synchronisation du badge de compteur
+                        const badge = document.getElementById('players-count-badge');
+                        if (badge && data.playersCount !== undefined && data.maxPlayers !== undefined) {
+                            badge.textContent = `${data.playersCount} / ${data.maxPlayers} joueurs`;
+                        }
+
+                        // Synchronisation de la liste des joueurs
+                        const playersContainer = document.getElementById('players-list');
+                        if (playersContainer && Array.isArray(data.participants)) {
+                            const currentCards = Array.from(playersContainer.querySelectorAll('h3')).map(h => h.textContent.trim().toLowerCase());
+                            const newNames = data.participants.map(p => (p.name || '').trim().toLowerCase());
+
+                            const isSame = currentCards.length === newNames.length &&
+                                currentCards.every((val, idx) => val === newNames[idx]);
+
+                            if (!isSame) {
+                                playersContainer.innerHTML = '';
+                                data.participants.forEach(player => {
+                                    const col = document.createElement('div');
+                                    col.className = 'col-6 col-md-4 col-lg-3';
+                                    const playerName = player.name || 'Anonyme';
+                                    const initial = playerName.charAt(0).toUpperCase();
+                                    const badgeHtml = player.host
+                                        ? '<span class="pixel-badge pixel-badge-pink d-inline-block">Hote</span>'
+                                        : (player.ready
+                                            ? '<span class="pixel-badge pixel-badge-green d-inline-block">Pret</span>'
+                                            : '<span class="pixel-badge pixel-badge-cyan d-inline-block opacity-75">Attente</span>');
+
+                                    col.innerHTML = `
+                                        <div class="pixel-card h-100 text-center p-3">
+                                            <div class="rounded-1 d-inline-flex align-items-center justify-content-center mb-2 mx-auto fw-bold"
+                                                 style="width:52px;height:52px;background:var(--pixel-surface-alt);border:2px solid var(--pixel-border);color:var(--pixel-ink);font-family:'Unbounded',monospace;font-size:1.1rem;">
+                                                ${escapeHtml(initial)}
+                                            </div>
+                                            <h3 class="h6 mb-2 fw-bold" style="font-family:'Unbounded',monospace;font-size:0.75rem;color:var(--pixel-ink);">${escapeHtml(playerName)}</h3>
+                                            ${badgeHtml}
+                                        </div>
+                                    `;
+                                    playersContainer.appendChild(col);
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        // Tolérance aux micro-coupures réseau
+                    }
+                }
+
+                setInterval(syncParticipants, 2500);
 
                 eventSource.onmessage = function (event) {
                     try {
