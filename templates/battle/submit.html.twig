@@ -82,7 +82,7 @@
                                     </div>
                                     <iframe id="preview-frame" class="border bg-white flex-grow-1 w-100 rounded-1"
                                             style="min-height:380px; border-color:var(--pixel-border) !important;"
-                                            sandbox="allow-scripts allow-modals"
+                                            sandbox="allow-scripts"
                                             title="Apercu en direct"></iframe>
                                 </div>
                             </div>
@@ -170,7 +170,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
     <style>
+        * { box-sizing: border-box; }
+        iframe { display: none !important; }
         body { margin:0; padding:1.5rem; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
                display:flex; align-items:center; justify-content:center;
                min-height:100vh; box-sizing:border-box; background:#fafafa; }
