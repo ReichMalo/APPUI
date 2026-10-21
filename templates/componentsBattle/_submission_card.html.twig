@@ -1,6 +1,9 @@
 {# params : submission { id, author, html } #}
 <div class="col-12 col-md-6 col-xl-4">
-    <div class="pixel-card h-100 d-flex flex-column submission-vote-card" id="card-submission-{{ submission.id }}">
+    <div class="pixel-card h-100 d-flex flex-column submission-vote-card position-relative" id="card-submission-{{ submission.id }}">
+        <div class="selected-vote-badge">
+            <span class="pixel-badge pixel-badge-pink shadow-sm">✓ CHOIX SÉLECTIONNÉ</span>
+        </div>
         {% if submission.html == 'vide' or submission.html is empty %}
             <div class="border-bottom d-flex flex-column align-items-center justify-content-center p-4 text-center"
                  style="height:220px; background:var(--pixel-surface-alt); border-color:var(--pixel-border) !important;">
