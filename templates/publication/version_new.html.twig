@@ -31,10 +31,10 @@
                                     {{ form_label(versionForm.version, 'Numéro de version', {'label_attr': {'class': 'editorial-label'}}) }}
                                     {{ form_widget(versionForm.version, {'attr': {
                                         'class': 'form-control editorial-input editorial-mono',
-                                        'placeholder': latestVersion ? 'Dernière version : ' ~ latestVersion.version ~ ' (ex: 1.1.0)' : 'ex: 1.0.0'
+                                        'placeholder': suggestedVersion|default(latestVersion ? '1.1.0' : '1.0.0')
                                     }}) }}
                                     <div class="form-text small" style="color: var(--app-text-dim);">
-                                        Format sémantique obligatoire (ex: 1.1.0, 2.0.0, 1.0.1).
+                                        Format sémantique obligatoire (ex: 1.0.0, 1.1.0, 2.0.1){% if latestVersion %} — Dernière version : <strong style="color: var(--app-ink);">v{{ latestVersion.version }}</strong>{% endif %}.
                                     </div>
                                     {{ form_errors(versionForm.version) }}
                                 </div>
@@ -52,7 +52,7 @@
                                     {{ form_widget(versionForm.code, {'attr': {
                                         'class': 'form-control editorial-input editorial-mono',
                                         'rows': 12,
-                                        'placeholder': latestVersion ? latestVersion.code : '<div>...</div>\n<style>...</style>'
+                                        'placeholder': latestVersion and latestVersion.code ? latestVersion.code : '<div>...</div>\n<style>...</style>'
                                     }}) }}
                                     {{ form_errors(versionForm.code) }}
                                 </div>

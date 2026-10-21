@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - Dev
       - dev
       - 'feature/**'
       - 'features/**'
@@ -12,6 +13,7 @@ on:
   pull_request:
     branches:
       - main
+      - Dev
       - dev
       - 'feature/**'
       - 'features/**'
@@ -52,6 +54,7 @@ jobs:
           set: |
             *.cache-from=type=gha,scope=${{ github.ref }}
             *.cache-to=type=gha,scope=${{ github.ref }},mode=max
+            php.target=frankenphp_base
 
       - name: Prepare Symfony environment
         run: |
