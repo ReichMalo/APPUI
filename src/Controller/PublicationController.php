@@ -297,7 +297,8 @@ final class PublicationController extends AbstractController
     }
     
     #[Route('/{slug}/version/add', name: 'app_publication_version_add')]
-    public function addVersion(
+    #[Route('/{slug}/version/new', name: 'app_publication_version_new')]
+    public function versionNew(
         string $slug,
         Request $request,
         EntityManagerInterface $entityManager
@@ -315,6 +316,20 @@ final class PublicationController extends AbstractController
 
         if (!$component) {
             throw $this->createNotFoundException('Composant introuvable.');
+        }
+
+        $latestVersion = $component->getLatestVersion();
+
+        // Détermination de la version suggérée (ex: 1.0.0 -> 1.1.0)
+        $suggestedVersion = '1.0.0';
+        if ($latestVersion && $latestVersion->getVersion()) {
+            if (preg_match('/^v?(\d+)\.(\d+)(?:\.(\d+))?.*$/', $latestVersion->getVersion(), $matches)) {
+                $major = (int) $matches[1];
+                $minor = (int) $matches[2] + 1;
+                $suggestedVersion = sprintf('%d.%d.0', $major, $minor);
+            } else {
+                $suggestedVersion = '1.1.0';
+            }
         }
 
         $version = new ComponentVersion();
@@ -344,12 +359,11 @@ final class PublicationController extends AbstractController
             }
         }
 
-        $latestVersion = $component->getLatestVersion();
-
         return $this->render('publication/version_new.html.twig', [
             'component' => $component,
             'versionForm' => $versionForm,
             'latestVersion' => $latestVersion,
+            'suggestedVersion' => $suggestedVersion,
         ]);
     }
 }
