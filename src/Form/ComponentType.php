@@ -44,6 +44,15 @@ final class ComponentType extends AbstractType
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => ['class' => 'form-select'],
             ])
+            ->add('type', \Symfony\Component\Form\Extension\Core\Type\EnumType::class, [
+                'class' => \App\Enum\ComponentType::class,
+                'choice_label' => fn(\App\Enum\ComponentType $choice) => $choice->value,
+                'label' => 'Type de composant (thème)',
+                'required' => false,
+                'placeholder' => 'Sélectionnez un type',
+                'row_attr' => ['class' => 'mb-3'],
+                'attr' => ['class' => 'form-select'],
+            ])
             ->add('category', EntityType::class, [
                 'class' => Category::class,
                 'choice_label' => 'name',

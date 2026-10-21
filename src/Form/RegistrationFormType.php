@@ -53,6 +53,17 @@ final class RegistrationFormType extends AbstractType
                 ],
                 'invalid_message' => 'Les mots de passe doivent être identiques.',
                 'row_attr' => ['class' => 'mb-3'],
+            ])
+            ->add('agreeTerms', \Symfony\Component\Form\Extension\Core\Type\CheckboxType::class, [
+                'mapped' => false,
+                'label' => 'J\'accepte les Conditions Générales d\'Utilisation (CGU)',
+                'constraints' => [
+                    new \Symfony\Component\Validator\Constraints\IsTrue(
+                        message: 'Vous devez accepter les conditions générales d\'utilisation pour créer un compte.'
+                    ),
+                ],
+                'row_attr' => ['class' => 'form-check mb-4'],
+                'attr' => ['class' => 'form-check-input'],
             ]);
     }
 

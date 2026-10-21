@@ -473,7 +473,8 @@ final class BattleController extends AbstractController
 
             // Créer le Component et sa version
             $now  = new \DateTimeImmutable();
-            $name = sprintf('Battle %s — %s', $battle->getCode(), $user->getUsername());
+            $themeType = $battle->getComponentType();
+            $name = $themeType ? sprintf('Battle %s — %s', $themeType, $user->getUsername()) : sprintf('Battle — %s', $user->getUsername());
             $baseSlug = $slugConverter->fromName($name);
             $slug = $baseSlug;
             $suffix = 1;
@@ -496,6 +497,10 @@ final class BattleController extends AbstractController
                       ->setCreatedAt($now)
                       ->setUpdatedAt($now);
 
+            if ($battle->getComponentType()) {
+                $component->setType(\App\Enum\ComponentType::tryFrom($battle->getComponentType()));
+            }
+
             $version = new ComponentVersion();
             $version->setComponent($component)
                     ->setVersion('1.0.0')
@@ -515,8 +520,13 @@ final class BattleController extends AbstractController
 
             $submittedCount++;
 
-            // Si tout le monde a soumis -> passage au vote
+            // Si tout le monde a soumis -> passage au vote ou skip si <= 2 joueurs
             if ($submittedCount >= $totalCount) {
+                if ($totalCount <= 2) {
+                    $this->transitionToFinished($battle, $em);
+                    return $this->redirectToRoute('app_battle_results', ['code' => $code]);
+                }
+
                 $this->transitionToVoting($battle, $em);
                 return $this->redirectToRoute('app_battle_vote', ['code' => $code]);
             }
@@ -590,6 +600,13 @@ final class BattleController extends AbstractController
 
         $participants = $battle->getParticipants()->toArray();
         $totalCount   = count($participants);
+
+        // Si 2 participants ou moins : on passe/annule la partie vote et on va directement aux résultats
+        if ($totalCount <= 2) {
+            $this->transitionToFinished($battle, $em);
+            return $this->redirectToRoute('app_battle_results', ['code' => $code]);
+        }
+
         $votedCount   = array_reduce($participants, fn(int $c, BattleParticipant $p) => $c + ($p->hasVoted() ? 1 : 0), 0);
 
         $currentParticipant = $this->battleParticipantRepository->findOneForUserInBattle($battle, $user);
@@ -790,14 +807,19 @@ final class BattleController extends AbstractController
                 'redirectUrl' => $this->generateUrl('app_battle_lobby'),
             ]);
         } else {
-            // Il reste des joueurs : on diffuse le départ et le passage éventuel en mode solo
-            $this->notifyBattle($battle->getCode(), [
-                'type'         => 'player_left',
-                'player'       => $user->getUsername(),
-                'playersCount' => $remainingCount,
-                'maxPlayers'   => $battle->getMaxPlayers(),
-                'isSolo'       => ($remainingCount === 1),
-            ]);
+            // Si la battle était en phase de vote et qu'il ne reste que 2 joueurs ou moins, on annule le vote et on passe direct aux résultats
+            if ($battle->getStatus() === 'voting' && $remainingCount <= 2) {
+                $this->transitionToFinished($battle, $em);
+            } else {
+                // Il reste des joueurs : on diffuse le départ et le passage éventuel en mode solo
+                $this->notifyBattle($battle->getCode(), [
+                    'type'         => 'player_left',
+                    'player'       => $user->getUsername(),
+                    'playersCount' => $remainingCount,
+                    'maxPlayers'   => $battle->getMaxPlayers(),
+                    'isSolo'       => ($remainingCount === 1),
+                ]);
+            }
         }
 
         return $this->redirectToRoute('app_battle_lobby');

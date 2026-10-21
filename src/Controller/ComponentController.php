@@ -15,11 +15,36 @@ final class ComponentController extends AbstractController
     }
 
     #[Route('/component', name: 'app_componentPage')]
-    public function index(): Response
+    public function index(\Symfony\Component\HttpFoundation\Request $request): Response
     {
-        $components = $this->componentRepository->getComponentPaginated(1, 10);
+        $page = max(1, $request->query->getInt('page', 1));
+        $type = $request->query->get('type');
+        if ($type === '') {
+            $type = null;
+        }
+
+        $search = $request->query->get('q');
+        if ($search === '') {
+            $search = null;
+        }
+
+        $limit = 9;
+        $total = $this->componentRepository->countComponents($type, $search);
+        $maxPages = max(1, (int) ceil($total / $limit));
+        if ($page > $maxPages) {
+            $page = $maxPages;
+        }
+
+        $components = $this->componentRepository->getComponentPaginated($page, $limit, $type, $search);
+
         return $this->render('componentPage/index.html.twig', [
             'components' => $components,
+            'currentPage' => $page,
+            'maxPages' => $maxPages,
+            'totalItems' => $total,
+            'currentType' => $type,
+            'search' => $search,
+            'types' => \App\Enum\ComponentType::cases(),
         ]);
     }
 

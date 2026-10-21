@@ -19,16 +19,28 @@ class ComponentRepository extends ServiceEntityRepository
     /**
      * @return list<Component>
      */
-    public function getComponentPaginated(int $page, int $limit): array
+    public function getComponentPaginated(int $page, int $limit, ?string $type = null, ?string $search = null): array
     {
-        $query = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->andWhere('c.deletedAt IS NULL')
             ->orderBy('c.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
-            ->setMaxResults($limit)
-            ->getQuery();
+            ->setMaxResults($limit);
 
-        $components = $query->getResult();
+        if ($type !== null && $type !== '') {
+            $qb->andWhere('c.type = :type')
+               ->setParameter('type', $type);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $qb->leftJoin('c.author', 'u')
+               ->leftJoin('c.tags', 't')
+               ->andWhere('c.name LIKE :search OR c.description LIKE :search OR u.username LIKE :search OR t.name LIKE :search')
+               ->setParameter('search', '%' . trim($search) . '%')
+               ->distinct();
+        }
+
+        $components = $qb->getQuery()->getResult();
 
         foreach ($components as $component) {
             $component->getLatestVersion();
@@ -37,6 +49,26 @@ class ComponentRepository extends ServiceEntityRepository
         return $components;
     }
 
+    public function countComponents(?string $type = null, ?string $search = null): int
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('COUNT(DISTINCT c.id)')
+            ->andWhere('c.deletedAt IS NULL');
+
+        if ($type !== null && $type !== '') {
+            $qb->andWhere('c.type = :type')
+               ->setParameter('type', $type);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $qb->leftJoin('c.author', 'u')
+               ->leftJoin('c.tags', 't')
+               ->andWhere('c.name LIKE :search OR c.description LIKE :search OR u.username LIKE :search OR t.name LIKE :search')
+               ->setParameter('search', '%' . trim($search) . '%');
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
 
     /**
      * @return list<Component>
@@ -53,6 +85,17 @@ class ComponentRepository extends ServiceEntityRepository
             ->getQuery();
 
         return $query->getResult();
+    }
+
+    public function countComponentsByUser(int $userId): int
+    {
+        return (int) $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->andWhere('IDENTITY(c.author) = :userId')
+            ->andWhere('c.deletedAt IS NULL')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     public function findBySlug(string $slug): ?Component

@@ -56,6 +56,8 @@ final class SecurityController extends AbstractController
                         $user,
                         $form->get('plainPassword')->getData()
                     ))
+                    ->setCguValidatedAt($now)
+                    ->setCguUpdatedAt($now)
                     ->setCreatedAt($now)
                     ->setUpdatedAt($now);
 

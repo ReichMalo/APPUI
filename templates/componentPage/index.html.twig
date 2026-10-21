@@ -11,7 +11,7 @@
                 <div class="row align-items-end justify-content-between g-4">
                     <div class="col-lg-7">
                         <div class="editorial-tag mb-2">
-                            <span>// 01. RÉPERTOIRE OFFICIEL</span>
+                            <span>01. RÉPERTOIRE OFFICIEL</span>
                         </div>
                         <h1 class="editorial-headline mb-3" style="font-size: clamp(2rem, 4vw, 3.2rem);">
                             Composants <span class="serif-highlight">purs</span>
@@ -21,7 +21,10 @@
                         </p>
                     </div>
                     <div class="col-lg-4">
-                        <div class="d-flex flex-column gap-2">
+                        <form method="get" action="{{ path('app_componentPage') }}" class="d-flex flex-column gap-2" id="componentSearchForm">
+                            {% if currentType %}
+                                <input type="hidden" name="type" value="{{ currentType }}">
+                            {% endif %}
                             <span class="editorial-label">Recherche rapide</span>
                             <div class="input-group">
                                 <span class="input-group-text editorial-mono" style="background: var(--app-surface); border-color: var(--app-border); color: var(--app-text-dim);">
@@ -29,13 +32,16 @@
                                 </span>
                                 <input
                                     type="search"
+                                    name="q"
                                     class="form-control editorial-input"
                                     id="componentSearchInput"
+                                    value="{{ search|default('') }}"
                                     placeholder="Nom, tag ou auteur..."
                                     aria-label="Rechercher un composant"
+                                    autocomplete="off"
                                 >
                             </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -50,7 +56,7 @@
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="editorial-badge">
-                            {{ components|length }} ÉLÉMENT{{ components|length > 1 ? 'S' : '' }}
+                            {{ totalItems|default(components|length) }} ÉLÉMENT{{ (totalItems|default(components|length)) > 1 ? 'S' : '' }}
                         </span>
                         <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary editorial-btn-sm">
                             + Nouveau composant
@@ -58,15 +64,33 @@
                     </div>
                 </div>
 
+                {# Filtre par enum ComponentType #}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <span class="editorial-label me-2">Filtrer par type :</span>
+                    <a href="{{ path('app_componentPage') }}"
+                       class="editorial-badge text-decoration-none {{ not currentType ? 'border-dark fw-bold' : 'text-muted' }}"
+                       style="{{ not currentType ? 'background: var(--app-ink); color: var(--app-surface); border-color: var(--app-ink);' : 'background: var(--app-surface);' }}">
+                        Tous
+                    </a>
+                    {% if types is defined %}
+                        {% for typeCase in types %}
+                            <a href="{{ path('app_componentPage', {'type': typeCase.value}) }}"
+                               class="editorial-badge text-decoration-none {{ currentType == typeCase.value ? 'border-dark fw-bold' : 'text-muted' }}"
+                               style="{{ currentType == typeCase.value ? 'background: var(--app-ink); color: var(--app-surface); border-color: var(--app-ink);' : 'background: var(--app-surface);' }}">
+                                {{ typeCase.value }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
                 <div class="row g-4" id="componentsGrid">
                     {% if components is defined and components|length > 0 %}
                         {% for component in components %}
                             {% include 'componentsApp/_card.html.twig' with { component: component } %}
                         {% endfor %}
-                    {% else %}
-                        <div class="col-12">
+                        <div class="col-12" id="clientNoResultsMessage" style="display: none;">
                             <div class="editorial-card p-5 text-center">
-                                <span class="editorial-mono text-muted mb-2 d-block">// AUCUN RÉSULTAT</span>
+                                <span class="editorial-mono text-muted mb-2 d-block">AUCUN RÉSULTAT</span>
                                 <h3 class="h4 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Aucun composant répertorié</h3>
                                 <p class="small text-muted mb-4">Créez le premier composant de la communauté.</p>
                                 <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
@@ -74,6 +98,23 @@
                                 </a>
                             </div>
                         </div>
+                    {% else %}
+                        <div class="col-12">
+                            <div class="editorial-card p-5 text-center">
+                                <span class="editorial-mono text-muted mb-2 d-block">AUCUN RÉSULTAT</span>
+                                <h3 class="h4 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Aucun composant répertorié</h3>
+                                <p class="small text-muted mb-4">Créez le premier composant de la communauté.</p>
+                                <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
+                                    + Publier un composant
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div id="componentsPagination">
+                    {% if maxPages is defined and maxPages > 1 %}
+                        {% include 'partial/_pagination.html.twig' with { currentPage: currentPage, maxPages: maxPages } %}
                     {% endif %}
                 </div>
             </div>
@@ -84,16 +125,38 @@
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.getElementById('componentSearchInput');
             const grid = document.getElementById('componentsGrid');
+            const noResults = document.getElementById('clientNoResultsMessage');
+            const pagination = document.getElementById('componentsPagination');
             if (!searchInput || !grid) return;
 
-            searchInput.addEventListener('input', (e) => {
-                const query = e.target.value.toLowerCase().trim();
+            const filterCards = () => {
+                const query = searchInput.value.toLowerCase().trim();
                 const cards = grid.querySelectorAll('.col-md-6');
+                let visibleCount = 0;
+
                 cards.forEach(card => {
                     const text = card.textContent.toLowerCase();
-                    card.style.display = text.includes(query) ? '' : 'none';
+                    const matches = query === '' || text.includes(query);
+                    card.style.display = matches ? '' : 'none';
+                    if (matches) {
+                        visibleCount++;
+                    }
                 });
-            });
+
+                if (noResults) {
+                    noResults.style.display = (visibleCount === 0 && cards.length > 0) ? '' : 'none';
+                }
+
+                if (pagination) {
+                    pagination.style.display = (query !== '') ? 'none' : '';
+                }
+            };
+
+            searchInput.addEventListener('input', filterCards);
+
+            if (searchInput.value.trim() !== '') {
+                filterCards();
+            }
         });
     </script>
 

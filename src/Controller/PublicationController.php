@@ -30,7 +30,7 @@ final class PublicationController extends AbstractController
     }
 
     #[Route('', name: 'app_publication')]
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $user = $this->getUser();
 
@@ -38,13 +38,25 @@ final class PublicationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 9;
+        $total = $this->componentRepository->countComponentsByUser($user->getId());
+        $maxPages = max(1, (int) ceil($total / $limit));
+        if ($page > $maxPages) {
+            $page = $maxPages;
+        }
+
         $components = $this->componentRepository->getComponentPaginatedByUser(
-            1,
-            10,
+            $page,
+            $limit,
             $user->getId()
         );
+
         return $this->render('publication/index.html.twig', [
             'components' => $components,
+            'currentPage' => $page,
+            'maxPages' => $maxPages,
+            'totalItems' => $total,
         ]);
     }
 
@@ -88,6 +100,7 @@ final class PublicationController extends AbstractController
 
             $component
                 ->setAuthor($user)
+                ->setStatus('published')
                 ->setCreatedAt($now)
                 ->setUpdatedAt($now)
                 ->setSlug($slugConverter->fromName($component->getName()));
@@ -331,9 +344,12 @@ final class PublicationController extends AbstractController
             }
         }
 
+        $latestVersion = $component->getLatestVersion();
+
         return $this->render('publication/version_new.html.twig', [
             'component' => $component,
             'versionForm' => $versionForm,
+            'latestVersion' => $latestVersion,
         ]);
     }
 }

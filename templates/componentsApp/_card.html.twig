@@ -45,7 +45,12 @@
                 <h3 class="h5 mb-1" style="font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 800; color: var(--app-ink);">
                     {{ component.name }}
                 </h3>
-                <div class="d-flex align-items-center gap-2 mt-1">
+                <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                    {% if component.type %}
+                        <span class="editorial-badge" style="font-size: 0.65rem; background: var(--app-surface-subtle); border-color: var(--app-border); color: var(--app-ink);">
+                            {{ component.type.value }}
+                        </span>
+                    {% endif %}
                     {% if latestVersion %}
                         <span class="editorial-badge" style="font-size: 0.65rem; border-color: var(--app-accent); color: var(--app-accent);">
                             v{{ latestVersion.version }}
