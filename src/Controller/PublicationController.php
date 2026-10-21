@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Form\ComponentType;
 use App\Form\ComponentVersionType;
 use App\Form\ComponentDeleteType;
+use App\Service\ContentModerationService;
 use App\Utils\SlugConverter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -80,7 +81,8 @@ final class PublicationController extends AbstractController
     public function create(
         Request $request,
         EntityManagerInterface $entityManager,
-        SlugConverter $slugConverter
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
     ): Response {
         $component = new Component();
         $version = new ComponentVersion();
@@ -106,6 +108,18 @@ final class PublicationController extends AbstractController
             && $versionForm->isSubmitted()
             && $versionForm->isValid()
         ) {
+            if ($contentModeration->containsInappropriateContent(
+                $component->getName(),
+                $component->getDescription(),
+                $version->getCode()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/publicationCreate.html.twig', [
+                    'componentForm' => $componentForm,
+                    'versionForm' => $versionForm,
+                ]);
+            }
+
             $user = $this->getUser();
 
             if (!$user instanceof User) {
@@ -197,7 +211,8 @@ final class PublicationController extends AbstractController
         string $slug,
         Request $request,
         EntityManagerInterface $entityManager,
-        SlugConverter $slugConverter
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
     ): Response
     {
         $user = $this->getUser();
@@ -219,6 +234,17 @@ final class PublicationController extends AbstractController
         $componentForm->handleRequest($request);
 
         if ($componentForm->isSubmitted() && $componentForm->isValid()) {
+            if ($contentModeration->containsInappropriateContent(
+                $component->getName(),
+                $component->getDescription()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/edit.html.twig', [
+                    'componentForm' => $componentForm,
+                    'component' => $component,
+                ]);
+            }
+
             $now = new \DateTimeImmutable();
 
             $component
@@ -317,7 +343,8 @@ final class PublicationController extends AbstractController
     public function versionNew(
         string $slug,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        ContentModerationService $contentModeration
     ): Response {
         $user = $this->getUser();
 
@@ -353,6 +380,18 @@ final class PublicationController extends AbstractController
         $versionForm->handleRequest($request);
 
         if ($versionForm->isSubmitted() && $versionForm->isValid()) {
+            if ($contentModeration->containsInappropriateContent(
+                $version->getCode(),
+                $version->getChangelog()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/version_new.html.twig', [
+                    'component' => $component,
+                    'versionForm' => $versionForm,
+                    'latestVersion' => $component->getLatestVersion(),
+                ]);
+            }
+
             $version
                 ->setComponent($component)
                 ->setCreatedBy($user)

@@ -13,6 +13,7 @@ use App\Enum\Style;
 use App\Repository\BattleParticipantRepository;
 use App\Repository\BattleRepository;
 use App\Repository\ComponentRepository;
+use App\Service\ContentModerationService;
 use App\Utils\SlugConverter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -423,7 +424,13 @@ final class BattleController extends AbstractController
      */
     #[Route('/room/{code}/submit', name: 'app_battle_submit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function submit(string $code, Request $request, EntityManagerInterface $em, SlugConverter $slugConverter): Response
+    public function submit(
+        string $code,
+        Request $request,
+        EntityManagerInterface $em,
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
+    ): Response
     {
         $battle = $this->getBattleOr404($code);
         $this->denyUnlessParticipating($battle);
@@ -486,6 +493,12 @@ final class BattleController extends AbstractController
             $htmlCode = trim((string) $request->request->get('html', ''));
             $cssCode  = trim((string) $request->request->get('css', ''));
             $jsCode   = trim((string) $request->request->get('js', ''));
+
+            // Vérification de contenu injurieux / inapproprié
+            if ($contentModeration->containsInappropriateContent($htmlCode, $cssCode, $jsCode)) {
+                $this->addFlash('danger', 'Votre composant contient des propos injurieux ou inappropriés interdits par les règles de la plateforme.');
+                return $this->redirectToRoute('app_battle_submit', ['code' => $code]);
+            }
 
             // Assembler en un seul document HTML complet
             if ($htmlCode === '' && $cssCode === '' && $jsCode === '') {
