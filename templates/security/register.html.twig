@@ -10,7 +10,7 @@
             <div class="row justify-content-center">
                 <div class="col-md-6 col-lg-5 col-xl-4">
                     <div class="text-center mb-4">
-                        <span class="editorial-tag mb-1">// NOUVEAU PROFIL</span>
+                        <span class="editorial-tag mb-1">NOUVEAU PROFIL</span>
                         <h1 class="h3 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Créer un compte</h1>
                         <p class="small" style="color: var(--app-text-muted);">Rejoignez les artisans du code frontend sur AppUI.</p>
                     </div>
@@ -40,6 +40,14 @@
                                     {{ form_label(registrationForm.plainPassword.second, null, {'label_attr': {'class': 'editorial-label'}}) }}
                                     {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'form-control editorial-input'}}) }}
                                     {{ form_errors(registrationForm.plainPassword.second) }}
+                                </div>
+
+                                <div class="form-check mb-4">
+                                    {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                                    <label class="form-check-label small" for="{{ registrationForm.agreeTerms.vars.id }}">
+                                        J'accepte les <a href="{{ path('app_cgu') }}" target="_blank" style="color: var(--app-accent); font-weight: 600;">Conditions Générales d'Utilisation (CGU)</a>
+                                    </label>
+                                    {{ form_errors(registrationForm.agreeTerms) }}
                                 </div>
 
                                 <button class="editorial-btn editorial-btn-primary w-100" type="submit">

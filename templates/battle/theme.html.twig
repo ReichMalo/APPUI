@@ -23,7 +23,7 @@
                 <div class="text-center mt-4">
                     {% if isHost is defined and isHost %}
                         <div class="d-flex flex-wrap justify-content-center gap-3">
-                            <form id="start-submit-form" action="{{ path('app_battle_start_submit', { code: battle.code }) }}" method="post" class="d-inline-block">
+                            <form id="start-submit-form" action="{{ path('app_battle_start_submit', { code: battle.code }) }}" method="post" class="d-inline-block" onsubmit="const b = document.getElementById('start-submit-btn'); if(b){ b.disabled = true; b.textContent = 'Lancement en cours...'; }">
                                 <input type="hidden" name="_token" value="{{ csrf_token('battle_start_submit_' ~ battle.code) }}">
                                 <button type="submit" id="start-submit-btn"
                                         class="pixel-btn pixel-btn-primary px-5 py-3 {% if not battle.componentType %}d-none{% endif %}">

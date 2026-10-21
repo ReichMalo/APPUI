@@ -68,10 +68,36 @@
                                 <p class="mb-0" style="color: var(--pixel-text-dim);">Aucun composant adverse disponible pour le vote.</p>
                             </div>
                         {% else %}
+                            <style>
+                                .submission-vote-card {
+                                    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+                                    cursor: pointer;
+                                }
+                                .submission-vote-card.is-selected {
+                                    border-color: var(--pixel-accent) !important;
+                                    box-shadow: 0 0 0 3px rgba(237, 117, 94, 0.35) !important;
+                                    transform: translateY(-2px);
+                                }
+                                .submission-vote-card.is-selected .vote-radio-label {
+                                    background: var(--pixel-accent) !important;
+                                    color: #ffffff !important;
+                                    border-color: var(--pixel-accent) !important;
+                                }
+                            </style>
+
                             <div class="row g-4">
                                 {% for submission in submissions %}
                                     {% include 'componentsBattle/_submission_card.html.twig' %}
                                 {% endfor %}
+                            </div>
+
+                            {# Indicateur visuel du vote actuellement sélectionné #}
+                            <div id="vote-selection-alert" class="pixel-card p-3 mt-4 d-none text-center" style="background: rgba(237, 117, 94, 0.1); border-color: var(--pixel-accent) !important;">
+                                <span class="pixel-badge pixel-badge-pink mb-1 d-inline-block">CHOIX RETENU</span>
+                                <p class="mb-0 fw-bold" style="font-family: 'Unbounded', monospace; font-size: 0.85rem; color: var(--pixel-ink);">
+                                    Vous avez sélectionné le composant de <span id="voted-player-name" style="color: var(--pixel-accent);"></span>.
+                                    Cliquez sur « Confirmer mon vote » ci-dessous pour valider.
+                                </p>
                             </div>
                         {% endif %}
 
@@ -82,7 +108,7 @@
                             </button>
 
                             {% if submissions is not empty %}
-                                <button type="submit" class="pixel-btn pixel-btn-primary px-5 py-3">
+                                <button type="submit" id="btn-submit-vote" class="pixel-btn pixel-btn-primary px-5 py-3" disabled>
                                     Confirmer mon vote
                                 </button>
                             {% endif %}
@@ -117,6 +143,49 @@
                     setTimeout(() => toast.remove(), 500);
                 }, 5000);
             }
+
+            // Gestion de la sélection interactive du vote
+            const radioInputs = document.querySelectorAll('.vote-radio-input');
+            const alertBox = document.getElementById('vote-selection-alert');
+            const votedPlayerSpan = document.getElementById('voted-player-name');
+            const submitVoteBtn = document.getElementById('btn-submit-vote');
+            const voteForm = document.getElementById('vote-form');
+
+            radioInputs.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    document.querySelectorAll('.submission-vote-card').forEach(card => {
+                        card.classList.remove('is-selected');
+                        const labelText = card.querySelector('.vote-label-text');
+                        if (labelText) labelText.textContent = 'Voter';
+                    });
+
+                    if (radio.checked) {
+                        const parentCard = radio.closest('.submission-vote-card');
+                        if (parentCard) {
+                            parentCard.classList.add('is-selected');
+                            const labelText = parentCard.querySelector('.vote-label-text');
+                            if (labelText) labelText.textContent = '✓ Sélectionné';
+                        }
+
+                        if (alertBox && votedPlayerSpan) {
+                            votedPlayerSpan.textContent = radio.dataset.author || 'ce participant';
+                            alertBox.classList.remove('d-none');
+                        }
+
+                        if (submitVoteBtn) {
+                            submitVoteBtn.disabled = false;
+                        }
+                    }
+                });
+            });
+
+            // Éviter double soumission
+            voteForm?.addEventListener('submit', () => {
+                if (submitVoteBtn) {
+                    submitVoteBtn.disabled = true;
+                    submitVoteBtn.textContent = 'Enregistrement du vote...';
+                }
+            });
 
             // Countdown 2 min
             let secondsLeft = {{ secondsLeft ?? 120 }};

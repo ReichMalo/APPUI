@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}404 — Page Introuvable — APPUI Studio{% endblock %}
+{% block title %}Erreur — APPUI Studio{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
@@ -8,20 +8,17 @@
     <main class="pt-5 pb-5 mb-5 d-flex align-items-center" style="min-height: calc(100vh - 250px);">
         <div class="container text-center py-5">
             <span class="editorial-mono text-danger mb-2 d-block" style="font-size: 0.85rem; letter-spacing: 0.15em;">
-                // ERREUR 404 / RESSOURCE INTROUVABLE
+                ERREUR SYSTÈME {{ status_code|default('') }}
             </span>
-            <h1 class="editorial-headline my-3" style="font-size: clamp(3rem, 8vw, 6rem);">
-                PAGE INTROUVABLE
+            <h1 class="editorial-headline my-3" style="font-size: clamp(2.5rem, 6vw, 4.5rem);">
+                UNE ERREUR EST SURVENUE
             </h1>
-            <p class="editorial-lead mx-auto mb-4" style="max-width: 500px;">
-                Le composant, le salon de battle ou l'adresse que vous tentez de joindre n'existe pas ou a été déplacé.
+            <p class="editorial-lead mx-auto mb-4" style="max-width: 540px;">
+                {{ status_text|default('Une anomalie inattendue a été rencontrée lors du traitement de votre requête.') }}
             </p>
-            <div class="d-flex justify-content-center gap-3">
+            <div class="d-flex justify-content-center flex-wrap gap-3">
                 <a href="{{ path('app_home') }}" class="editorial-btn editorial-btn-primary">
                     Retour à l'accueil
-                </a>
-                <a href="{{ path('app_componentPage') }}" class="editorial-btn editorial-btn-outline">
-                    Catalogue de composants
                 </a>
             </div>
         </div>

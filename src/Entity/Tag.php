@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TagRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Tag
 {
     #[ORM\Id]
@@ -36,6 +37,36 @@ class Tag
     public function __construct()
     {
         $this->components = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function __toString(): string
+    {
+        return $this->name ?? '';
+    }
+
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
+    {
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTimeImmutable();
+        }
+        if ($this->updatedAt === null) {
+            $this->updatedAt = new \DateTimeImmutable();
+        }
+        if (empty($this->slug) && !empty($this->name)) {
+            $this->slug = (new \Symfony\Component\String\Slugger\AsciiSlugger())->slug($this->name)->lower()->toString();
+        }
+    }
+
+    #[ORM\PreUpdate]
+    public function onPreUpdate(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+        if (empty($this->slug) && !empty($this->name)) {
+            $this->slug = (new \Symfony\Component\String\Slugger\AsciiSlugger())->slug($this->name)->lower()->toString();
+        }
     }
 
     public function getId(): ?int

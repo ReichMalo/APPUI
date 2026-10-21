@@ -18,4 +18,19 @@ final class HomeController extends AbstractController
             'components' => $components,
         ]);
     }
+
+    #[Route('/cgu', name: 'app_cgu')]
+    public function cgu(): Response
+    {
+        return $this->render('home/cgu.html.twig');
+    }
+
+    #[Route('/404', name: 'app_404')]
+    public function notFound(): Response
+    {
+        return new Response(
+            $this->renderView('bundles/TwigBundle/Exception/error404.html.twig'),
+            Response::HTTP_NOT_FOUND
+        );
+    }
 }

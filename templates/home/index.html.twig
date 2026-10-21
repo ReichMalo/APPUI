@@ -6,9 +6,6 @@
     {% include 'partial/_navbar.html.twig' %}
 
     <main>
-        {# ------------------------------------------------------------------ #}
-        {# HERO SECTION                                                      #}
-        {# ------------------------------------------------------------------ #}
         <section class="editorial-hero">
             <div class="container">
                 <div class="row align-items-center">
@@ -37,51 +34,11 @@
             </div>
         </section>
 
-        {# ------------------------------------------------------------------ #}
-        {# RUBAN DÉFILANT                                                     #}
-        {# ------------------------------------------------------------------ #}
-        <div class="kinetic-ticker-wrap">
-            <div class="kinetic-ticker-content">
-                <span><strong class="ticker-accent">COMPOSANTS HTML CSS JS</strong></span>
-                <span>/</span>
-                <span>BATTLES DE CODE EN DIRECT</span>
-                <span>/</span>
-                <span><strong class="ticker-accent">MERCURE SSE TEMPS RÉEL</strong></span>
-                <span>/</span>
-                <span>SANDBOX SÉCURISÉE</span>
-                <span>/</span>
-                <span><strong class="ticker-accent">15 MINUTES CHRONO</strong></span>
-                <span>/</span>
-                <span>VOTE ANONYME</span>
-                <span>/</span>
-                <span>GESTION DE VERSIONS</span>
-                <span>/</span>
-                <!-- Duplication pour défilement continu -->
-                <span><strong class="ticker-accent">COMPOSANTS HTML CSS JS</strong></span>
-                <span>/</span>
-                <span>BATTLES DE CODE EN DIRECT</span>
-                <span>/</span>
-                <span><strong class="ticker-accent">MERCURE SSE TEMPS RÉEL</strong></span>
-                <span>/</span>
-                <span>SANDBOX SÉCURISÉE</span>
-                <span>/</span>
-                <span><strong class="ticker-accent">15 MINUTES CHRONO</strong></span>
-                <span>/</span>
-                <span>VOTE ANONYME</span>
-                <span>/</span>
-                <span>GESTION DE VERSIONS</span>
-                <span>/</span>
-            </div>
-        </div>
-
-        {# ------------------------------------------------------------------ #}
-        {# SECTION 01: DERNIERS COMPOSANTS                                   #}
-        {# ------------------------------------------------------------------ #}
         <section class="py-5" id="catalogue">
             <div class="container py-4">
                 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5 pb-3" style="border-bottom: 2px solid var(--app-border);">
                     <div>
-                        <span class="editorial-section-tag">// 01. COMPOSANTS</span>
+                        <span class="editorial-section-tag">01. COMPOSANTS</span>
                         <h2 class="editorial-section-title mb-1">
                             Derniers composants
                         </h2>
@@ -102,7 +59,7 @@
                     {% else %}
                         <div class="col-12">
                             <div class="editorial-card p-5 text-center">
-                                <span class="editorial-mono text-muted mb-2 d-block">// CATALOGUE VIDE</span>
+                                <span class="editorial-mono text-muted mb-2 d-block">CATALOGUE VIDE</span>
                                 <h3 class="h4 mb-3" style="font-family: var(--font-display); color:var(--app-ink);">Aucun composant public pour le moment</h3>
                                 <p class="editorial-section-desc mx-auto mb-4">
                                     Soyez le premier à publier une création ou lancez un duel dans l'arène.
@@ -118,15 +75,11 @@
                 </div>
             </div>
         </section>
-
-        {# ------------------------------------------------------------------ #}
-        {# SECTION 02: BATTLES EN DIRECT                                      #}
-        {# ------------------------------------------------------------------ #}
         <section class="py-5" id="battle" style="background-color: var(--app-surface-subtle); border-top: 2px solid var(--app-border); border-bottom: 2px solid var(--app-border);">
-            <div class="container py-4">
+            <div class="container">
                 <div class="row g-5 align-items-center">
                     <div class="col-lg-5">
-                        <span class="editorial-section-tag">// 02. BATTLES EN DIRECT</span>
+                        <span class="editorial-section-tag">02. BATTLES EN DIRECT</span>
                         <h2 class="editorial-section-title">
                             Défiez vos pairs en direct.
                         </h2>
@@ -171,7 +124,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="nav-live-dot"></span>
                                     <span class="editorial-mono small fw-bold" style="color: var(--app-ink);">
-                                        SALLE BATTLE // DIFFUSION MERCURE
+                                        SALLE BATTLE
                                     </span>
                                 </div>
                                 <span class="editorial-badge" style="border-color: var(--app-accent); color: var(--app-accent);">
@@ -225,7 +178,7 @@
         <section class="py-5 mb-5 pb-5" id="fonctionnement">
             <div class="container py-4">
                 <div class="mb-5 pb-3" style="border-bottom: 2px solid var(--app-border);">
-                    <span class="editorial-section-tag">// 03. FONCTIONNEMENT</span>
+                    <span class="editorial-section-tag">03. FONCTIONNEMENT</span>
                     <h2 class="editorial-section-title">
                         Comment fonctionne AppUI ?
                     </h2>
