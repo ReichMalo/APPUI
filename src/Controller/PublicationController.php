@@ -38,12 +38,28 @@ final class PublicationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $page = max(1, $request->query->getInt('page', 1));
+        if ($request->query->has('page')) {
+            $rawPage = $request->query->get('page');
+            if (!is_string($rawPage) || !ctype_digit($rawPage) || (int) $rawPage < 1) {
+                $queryParams = $request->query->all();
+                $queryParams['page'] = 1;
+
+                return $this->redirectToRoute('app_publication', $queryParams);
+            }
+            $page = (int) $rawPage;
+        } else {
+            $page = 1;
+        }
+
         $limit = 9;
         $total = $this->componentRepository->countComponentsByUser($user->getId());
         $maxPages = max(1, (int) ceil($total / $limit));
+
         if ($page > $maxPages) {
-            $page = $maxPages;
+            $queryParams = $request->query->all();
+            $queryParams['page'] = $maxPages;
+
+            return $this->redirectToRoute('app_publication', $queryParams);
         }
 
         $components = $this->componentRepository->getComponentPaginatedByUser(

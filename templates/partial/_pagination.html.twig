@@ -1,8 +1,15 @@
+{% set currentPage = (currentPage|default(1) + 0)|round(0, 'floor') %}
+{% set maxPages = (maxPages|default(1) + 0)|round(0, 'floor') %}
+
 {% if maxPages > 1 %}
+    {% set route = app.request.attributes.get('_route') %}
+    {% set routeParams = app.request.attributes.get('_route_params', {}) %}
+    {% set queryParams = routeParams|merge(app.request.query.all) %}
+
     <nav class="d-flex justify-content-center align-items-center gap-2 mt-5" aria-label="Pagination des composants">
         {# Bouton précédent #}
         {% if currentPage > 1 %}
-            <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': currentPage - 1})) }}"
+            <a href="{{ path(route, queryParams|merge({'page': currentPage - 1})) }}"
                class="editorial-btn editorial-btn-outline editorial-btn-sm"
                style="font-size: 0.8rem; padding: 0.4rem 0.9rem;">
                 &larr; Précédent
@@ -22,7 +29,7 @@
                         {{ p }}
                     </span>
                 {% elseif p <= 2 or p > maxPages - 2 or (p >= currentPage - 1 and p <= currentPage + 1) %}
-                    <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': p})) }}"
+                    <a href="{{ path(route, queryParams|merge({'page': p})) }}"
                        class="editorial-btn editorial-btn-outline editorial-btn-sm"
                        style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">
                         {{ p }}
@@ -37,7 +44,7 @@
 
         {# Bouton suivant #}
         {% if currentPage < maxPages %}
-            <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({'page': currentPage + 1})) }}"
+            <a href="{{ path(route, queryParams|merge({'page': currentPage + 1})) }}"
                class="editorial-btn editorial-btn-outline editorial-btn-sm"
                style="font-size: 0.8rem; padding: 0.4rem 0.9rem;">
                 Suivant &rarr;

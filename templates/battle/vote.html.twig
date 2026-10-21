@@ -70,18 +70,40 @@
                         {% else %}
                             <style>
                                 .submission-vote-card {
+                                    position: relative;
                                     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
                                     cursor: pointer;
+                                    border: 2px solid var(--pixel-border) !important;
+                                }
+                                .submission-vote-card:hover {
+                                    border-color: var(--pixel-accent) !important;
                                 }
                                 .submission-vote-card.is-selected {
-                                    border-color: var(--pixel-accent) !important;
-                                    box-shadow: 0 0 0 3px rgba(237, 117, 94, 0.35) !important;
-                                    transform: translateY(-2px);
+                                    border: 3px solid var(--pixel-accent) !important;
+                                    box-shadow: 0 0 0 4px rgba(237, 117, 94, 0.4), 0 8px 24px rgba(237, 117, 94, 0.25) !important;
+                                    transform: translateY(-4px);
+                                    background: rgba(237, 117, 94, 0.04);
                                 }
                                 .submission-vote-card.is-selected .vote-radio-label {
                                     background: var(--pixel-accent) !important;
                                     color: #ffffff !important;
                                     border-color: var(--pixel-accent) !important;
+                                    box-shadow: 0 0 10px rgba(237, 117, 94, 0.5);
+                                }
+                                .selected-vote-badge {
+                                    display: none;
+                                    position: absolute;
+                                    top: 10px;
+                                    right: 10px;
+                                    z-index: 5;
+                                }
+                                .submission-vote-card.is-selected .selected-vote-badge {
+                                    display: inline-block;
+                                    animation: badgePop 0.25s ease-out;
+                                }
+                                @keyframes badgePop {
+                                    0% { transform: scale(0.7); opacity: 0; }
+                                    100% { transform: scale(1); opacity: 1; }
                                 }
                             </style>
 
@@ -92,12 +114,12 @@
                             </div>
 
                             {# Indicateur visuel du vote actuellement sélectionné #}
-                            <div id="vote-selection-alert" class="pixel-card p-3 mt-4 d-none text-center" style="background: rgba(237, 117, 94, 0.1); border-color: var(--pixel-accent) !important;">
-                                <span class="pixel-badge pixel-badge-pink mb-1 d-inline-block">CHOIX RETENU</span>
-                                <p class="mb-0 fw-bold" style="font-family: 'Unbounded', monospace; font-size: 0.85rem; color: var(--pixel-ink);">
+                            <div id="vote-selection-alert" class="pixel-card p-3 mt-4 d-none text-center" style="background: rgba(237, 117, 94, 0.12); border: 2px solid var(--pixel-accent) !important;">
+                                <span class="pixel-badge pixel-badge-pink mb-2 d-inline-block">✓ COMPOSANT SÉLECTIONNÉ</span>
+                                <p class="mb-0 fw-bold" style="font-family: 'Unbounded', monospace; font-size: 0.9rem; color: var(--pixel-ink);">
                                     Vous avez sélectionné le composant de <span id="voted-player-name" style="color: var(--pixel-accent);"></span>.
-                                    Cliquez sur « Confirmer mon vote » ci-dessous pour valider.
                                 </p>
+                                <small class="d-block mt-1" style="color:var(--pixel-text-dim);">Cliquez sur « Confirmer mon vote » ci-dessous pour valider votre choix.</small>
                             </div>
                         {% endif %}
 
@@ -179,7 +201,19 @@
                 });
             });
 
-            // Éviter double soumission
+            // Clic direct sur la carte pour sélectionner le vote
+            document.querySelectorAll('.submission-vote-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('iframe') || e.target.closest('button') || e.target.closest('a')) return;
+                    const radio = card.querySelector('.vote-radio-input');
+                    if (radio && !radio.checked) {
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            });
+
+            // Éviter double soumission et indiquer l'enregistrement du vote
             voteForm?.addEventListener('submit', () => {
                 if (submitVoteBtn) {
                     submitVoteBtn.disabled = true;
