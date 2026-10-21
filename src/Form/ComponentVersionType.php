@@ -19,7 +19,7 @@ final class ComponentVersionType extends AbstractType
             ->add('version', TextType::class, [
                 'label' => 'Version',
                 'required' => true,
-                'empty_data' => '1.0.0',
+                'empty_data' => '',
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => [
                     'class' => 'form-control',

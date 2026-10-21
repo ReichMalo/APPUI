@@ -6,8 +6,10 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
         <style>
             * { box-sizing: border-box; }
+            iframe { display: none !important; }
             html, body {
                 margin: 0;
                 min-height: 100%;
@@ -26,10 +28,15 @@
 
 <main class="pt-5 pb-5 mb-5">
     <div class="container">
-        <div class="mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <a class="editorial-btn editorial-btn-outline editorial-btn-sm" href="{{ path(back_route) }}">
                 Retour au catalogue
             </a>
+            {% if app.user and component.author and app.user.id == component.author.id %}
+                <a class="editorial-btn editorial-btn-primary editorial-btn-sm" href="{{ path('app_publication_edit', { slug: component.slug }) }}">
+                    Changer les infos
+                </a>
+            {% endif %}
         </div>
 
         <div class="row g-4">
@@ -168,8 +175,10 @@
                     <html>
                         <head>
                             <meta name="viewport" content="width=device-width, initial-scale=1">
+                            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
                             <style>
                                 * { box-sizing: border-box; }
+                                iframe { display: none !important; }
                                 html, body { margin: 0; min-height: 100%; }
                                 body {
                                     align-items: center;

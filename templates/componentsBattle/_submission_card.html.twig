@@ -1,6 +1,9 @@
 {# params : submission { id, author, html } #}
 <div class="col-12 col-md-6 col-xl-4">
-    <div class="pixel-card h-100 d-flex flex-column submission-vote-card" id="card-submission-{{ submission.id }}">
+    <div class="pixel-card h-100 d-flex flex-column submission-vote-card position-relative" id="card-submission-{{ submission.id }}">
+        <div class="selected-vote-badge">
+            <span class="pixel-badge pixel-badge-pink shadow-sm">✓ CHOIX SÉLECTIONNÉ</span>
+        </div>
         {% if submission.html == 'vide' or submission.html is empty %}
             <div class="border-bottom d-flex flex-column align-items-center justify-content-center p-4 text-center"
                  style="height:220px; background:var(--pixel-surface-alt); border-color:var(--pixel-border) !important;">
@@ -8,9 +11,27 @@
                 <small style="color:var(--pixel-text-dim); font-family:'JetBrains Mono', monospace;">Aucun code fourni</small>
             </div>
         {% else %}
+            {% set safeSubmissionDoc %}
+            <!doctype html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
+                <style>
+                    * { box-sizing: border-box; }
+                    iframe { display: none !important; }
+                    body { margin:0; padding:16px; font-family:system-ui,sans-serif; background:#ffffff; }
+                </style>
+            </head>
+            <body>
+                {{ submission.html|raw }}
+            </body>
+            </html>
+            {% endset %}
             <iframe class="border-bottom bg-white w-100" style="height:220px; border-color:var(--pixel-border) !important;"
                     sandbox="allow-scripts" title="Apercu du composant de {{ submission.author }}"
-                    srcdoc="{{ submission.html|e('html_attr') }}"></iframe>
+                    srcdoc="{{ safeSubmissionDoc|e('html_attr') }}"></iframe>
         {% endif %}
 
         <div class="p-3 d-flex align-items-center justify-content-between mt-auto">

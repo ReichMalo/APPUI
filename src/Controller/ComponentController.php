@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\ComponentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -15,9 +16,21 @@ final class ComponentController extends AbstractController
     }
 
     #[Route('/component', name: 'app_componentPage')]
-    public function index(\Symfony\Component\HttpFoundation\Request $request): Response
+    public function index(Request $request): Response
     {
-        $page = max(1, $request->query->getInt('page', 1));
+        if ($request->query->has('page')) {
+            $rawPage = $request->query->get('page');
+            if (!is_string($rawPage) || !ctype_digit($rawPage) || (int) $rawPage < 1) {
+                $queryParams = $request->query->all();
+                $queryParams['page'] = 1;
+
+                return $this->redirectToRoute('app_componentPage', $queryParams);
+            }
+            $page = (int) $rawPage;
+        } else {
+            $page = 1;
+        }
+
         $type = $request->query->get('type');
         if ($type === '') {
             $type = null;
@@ -31,8 +44,12 @@ final class ComponentController extends AbstractController
         $limit = 9;
         $total = $this->componentRepository->countComponents($type, $search);
         $maxPages = max(1, (int) ceil($total / $limit));
+
         if ($page > $maxPages) {
-            $page = $maxPages;
+            $queryParams = $request->query->all();
+            $queryParams['page'] = $maxPages;
+
+            return $this->redirectToRoute('app_componentPage', $queryParams);
         }
 
         $components = $this->componentRepository->getComponentPaginated($page, $limit, $type, $search);

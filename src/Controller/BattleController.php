@@ -13,6 +13,7 @@ use App\Enum\Style;
 use App\Repository\BattleParticipantRepository;
 use App\Repository\BattleRepository;
 use App\Repository\ComponentRepository;
+use App\Service\ContentModerationService;
 use App\Utils\SlugConverter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -134,8 +135,8 @@ final class BattleController extends AbstractController
 
         $code = strtoupper(trim((string) $request->request->get('code', '')));
 
-        if ($code === '') {
-            $this->addFlash('danger', 'Veuillez saisir un code d\'invitation.');
+        if ($code === '' || strlen($code) !== 6) {
+            $this->addFlash('danger', 'Veuillez saisir un code d\'invitation valide à 6 caractères.');
             return $this->redirectToRoute('app_battle_lobby');
         }
 
@@ -216,6 +217,35 @@ final class BattleController extends AbstractController
             'finished' => $this->redirectToRoute('app_battle_results', ['code' => $code]),
             default    => $this->renderRoomLobby($battle),
         };
+    }
+
+    /**
+     * Endpoint JSON pour synchroniser la liste des participants et l'état du lobby.
+     */
+    #[Route('/room/{code}/participants', name: 'app_battle_room_participants', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function participants(string $code): Response
+    {
+        $battle = $this->getBattleOr404($code);
+        $this->denyUnlessParticipating($battle);
+
+        $participants = [];
+        foreach ($battle->getParticipants() as $participant) {
+            $user = $participant->getUser();
+            $participants[] = [
+                'name'  => $user?->getUsername() ?? 'Anonyme',
+                'ready' => true,
+                'host'  => $user !== null && $battle->isHost($user),
+            ];
+        }
+
+        return $this->json([
+            'success'      => true,
+            'playersCount' => $battle->getParticipants()->count(),
+            'maxPlayers'   => $battle->getMaxPlayers(),
+            'status'       => $battle->getStatus(),
+            'participants' => $participants,
+        ]);
     }
 
     /**
@@ -394,7 +424,13 @@ final class BattleController extends AbstractController
      */
     #[Route('/room/{code}/submit', name: 'app_battle_submit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function submit(string $code, Request $request, EntityManagerInterface $em, SlugConverter $slugConverter): Response
+    public function submit(
+        string $code,
+        Request $request,
+        EntityManagerInterface $em,
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
+    ): Response
     {
         $battle = $this->getBattleOr404($code);
         $this->denyUnlessParticipating($battle);
@@ -428,6 +464,11 @@ final class BattleController extends AbstractController
 
         // Vérifier si le timer est expiré et que la battle n'a pas encore basculé
         if ($secondsLeft <= 0 && $battle->getStatus() === 'submit') {
+            if ($battle->getParticipants()->count() <= 2) {
+                $this->transitionToFinished($battle, $em);
+                return $this->redirectToRoute('app_battle_results', ['code' => $code]);
+            }
+
             $this->transitionToVoting($battle, $em);
             return $this->redirectToRoute('app_battle_vote', ['code' => $code]);
         }
@@ -452,6 +493,12 @@ final class BattleController extends AbstractController
             $htmlCode = trim((string) $request->request->get('html', ''));
             $cssCode  = trim((string) $request->request->get('css', ''));
             $jsCode   = trim((string) $request->request->get('js', ''));
+
+            // Vérification de contenu injurieux / inapproprié
+            if ($contentModeration->containsInappropriateContent($htmlCode, $cssCode, $jsCode)) {
+                $this->addFlash('danger', 'Votre composant contient des propos injurieux ou inappropriés interdits par les règles de la plateforme.');
+                return $this->redirectToRoute('app_battle_submit', ['code' => $code]);
+            }
 
             // Assembler en un seul document HTML complet
             if ($htmlCode === '' && $cssCode === '' && $jsCode === '') {
@@ -867,6 +914,11 @@ final class BattleController extends AbstractController
     /** Transition vers l'étape voting (stocke l'heure de début du vote et notifie). */
     private function transitionToVoting(Battle $battle, EntityManagerInterface $em): void
     {
+        if ($battle->getParticipants()->count() <= 2) {
+            $this->transitionToFinished($battle, $em);
+            return;
+        }
+
         $battle->setStatus('voting')->setVotingStartedAt(new \DateTimeImmutable());
         $em->flush();
 

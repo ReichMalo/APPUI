@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Form\ComponentType;
 use App\Form\ComponentVersionType;
 use App\Form\ComponentDeleteType;
+use App\Service\ContentModerationService;
 use App\Utils\SlugConverter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,12 +39,28 @@ final class PublicationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $page = max(1, $request->query->getInt('page', 1));
+        if ($request->query->has('page')) {
+            $rawPage = $request->query->get('page');
+            if (!is_string($rawPage) || !ctype_digit($rawPage) || (int) $rawPage < 1) {
+                $queryParams = $request->query->all();
+                $queryParams['page'] = 1;
+
+                return $this->redirectToRoute('app_publication', $queryParams);
+            }
+            $page = (int) $rawPage;
+        } else {
+            $page = 1;
+        }
+
         $limit = 9;
         $total = $this->componentRepository->countComponentsByUser($user->getId());
         $maxPages = max(1, (int) ceil($total / $limit));
+
         if ($page > $maxPages) {
-            $page = $maxPages;
+            $queryParams = $request->query->all();
+            $queryParams['page'] = $maxPages;
+
+            return $this->redirectToRoute('app_publication', $queryParams);
         }
 
         $components = $this->componentRepository->getComponentPaginatedByUser(
@@ -64,7 +81,8 @@ final class PublicationController extends AbstractController
     public function create(
         Request $request,
         EntityManagerInterface $entityManager,
-        SlugConverter $slugConverter
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
     ): Response {
         $component = new Component();
         $version = new ComponentVersion();
@@ -90,6 +108,18 @@ final class PublicationController extends AbstractController
             && $versionForm->isSubmitted()
             && $versionForm->isValid()
         ) {
+            if ($contentModeration->containsInappropriateContent(
+                $component->getName(),
+                $component->getDescription(),
+                $version->getCode()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/publicationCreate.html.twig', [
+                    'componentForm' => $componentForm,
+                    'versionForm' => $versionForm,
+                ]);
+            }
+
             $user = $this->getUser();
 
             if (!$user instanceof User) {
@@ -181,7 +211,8 @@ final class PublicationController extends AbstractController
         string $slug,
         Request $request,
         EntityManagerInterface $entityManager,
-        SlugConverter $slugConverter
+        SlugConverter $slugConverter,
+        ContentModerationService $contentModeration
     ): Response
     {
         $user = $this->getUser();
@@ -203,6 +234,17 @@ final class PublicationController extends AbstractController
         $componentForm->handleRequest($request);
 
         if ($componentForm->isSubmitted() && $componentForm->isValid()) {
+            if ($contentModeration->containsInappropriateContent(
+                $component->getName(),
+                $component->getDescription()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/edit.html.twig', [
+                    'componentForm' => $componentForm,
+                    'component' => $component,
+                ]);
+            }
+
             $now = new \DateTimeImmutable();
 
             $component
@@ -297,10 +339,12 @@ final class PublicationController extends AbstractController
     }
     
     #[Route('/{slug}/version/add', name: 'app_publication_version_add')]
-    public function addVersion(
+    #[Route('/{slug}/version/new', name: 'app_publication_version_new')]
+    public function versionNew(
         string $slug,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        ContentModerationService $contentModeration
     ): Response {
         $user = $this->getUser();
 
@@ -317,11 +361,37 @@ final class PublicationController extends AbstractController
             throw $this->createNotFoundException('Composant introuvable.');
         }
 
+        $latestVersion = $component->getLatestVersion();
+
+        // Détermination de la version suggérée (ex: 1.0.0 -> 1.1.0)
+        $suggestedVersion = '1.0.0';
+        if ($latestVersion && $latestVersion->getVersion()) {
+            if (preg_match('/^v?(\d+)\.(\d+)(?:\.(\d+))?.*$/', $latestVersion->getVersion(), $matches)) {
+                $major = (int) $matches[1];
+                $minor = (int) $matches[2] + 1;
+                $suggestedVersion = sprintf('%d.%d.0', $major, $minor);
+            } else {
+                $suggestedVersion = '1.1.0';
+            }
+        }
+
         $version = new ComponentVersion();
         $versionForm = $this->createForm(ComponentVersionType::class, $version);
         $versionForm->handleRequest($request);
 
         if ($versionForm->isSubmitted() && $versionForm->isValid()) {
+            if ($contentModeration->containsInappropriateContent(
+                $version->getCode(),
+                $version->getChangelog()
+            )) {
+                $this->addFlash('danger', 'Le contenu soumis contient des termes inappropriés ou injurieux interdits par les règles de la plateforme.');
+                return $this->render('publication/version_new.html.twig', [
+                    'component' => $component,
+                    'versionForm' => $versionForm,
+                    'latestVersion' => $component->getLatestVersion(),
+                ]);
+            }
+
             $version
                 ->setComponent($component)
                 ->setCreatedBy($user)
@@ -344,12 +414,11 @@ final class PublicationController extends AbstractController
             }
         }
 
-        $latestVersion = $component->getLatestVersion();
-
         return $this->render('publication/version_new.html.twig', [
             'component' => $component,
             'versionForm' => $versionForm,
             'latestVersion' => $latestVersion,
+            'suggestedVersion' => $suggestedVersion,
         ]);
     }
 }
