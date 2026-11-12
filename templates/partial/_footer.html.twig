@@ -1,17 +1,17 @@
 <footer class="editorial-footer">
-    <div class="container">
+    <div class="container mx-auto px-6 sm:px-8 lg:px-12">
         <div class="editorial-footer__giant-wordmark">
             APPUI COMPOSANTS &amp; BATTLES
         </div>
 
-        <div class="row g-5 align-items-start pt-2">
-            <div class="col-lg-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-start pt-2">
+            <div class="lg:col-span-5">
                 <p class="editorial-footer__desc">
                     Plateforme de composants web HTML, CSS et JavaScript purs. Partagez vos créations, explorez le catalogue communautaire et participez à des concours de code en direct.
                 </p>
             </div>
 
-            <div class="col-6 col-md-3 col-lg-2 offset-lg-1">
+            <div class="col-span-1 md:col-span-1 lg:col-span-2 lg:col-start-7">
                 <div class="editorial-footer__heading">01. Explorer</div>
                 <ul class="editorial-footer__list">
                     <li><a href="{{ path('app_componentPage') }}" class="editorial-footer__link">Catalogue</a></li>
@@ -22,7 +22,7 @@
                 </ul>
             </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
+            <div class="col-span-1 md:col-span-1 lg:col-span-2">
                 <div class="editorial-footer__heading">02. Battles</div>
                 <ul class="editorial-footer__list">
                     <li><a href="{{ path('app_battle_lobby') }}" class="editorial-footer__link">Parties en cours</a></li>
@@ -31,7 +31,7 @@
                 </ul>
             </div>
 
-            <div class="col-md-6 col-lg-2">
+            <div class="col-span-1 md:col-span-2 lg:col-span-3">
                 <div class="editorial-footer__heading">03. Télémétrie</div>
                 <div class="editorial-footer__telemetry">
                     <div class="telemetry-row">
@@ -54,7 +54,7 @@
             </div>
         </div>
 
-        <div class="editorial-footer__bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="editorial-footer__bottom flex flex-wrap items-center justify-between gap-3">
             <div class="editorial-mono">
                 &copy; {{ 'now'|date('Y') }} APPUI Tous droits réservés.
             </div>

@@ -4,19 +4,20 @@
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
-    {% include 'componentsBattle/_battle_styles.html.twig' %}
 
-    <main class="battle-main d-flex align-items-center justify-content-center py-5" style="min-height: calc(100vh - 120px);">
-        <div class="pixel-card text-center p-5 mx-3" style="max-width: 600px;">
-            <div class="pixel-badge pixel-badge-pink d-inline-block mb-3">ARÈNE BATTLE</div>
-            <h1 class="pixel-title h3 mb-3">Duel Frontend</h1>
-            <p class="mb-4" style="color: var(--pixel-text-dim); font-size: 1.05rem; line-height: 1.6;">
-                Affrontez d'autres développeurs en direct sur du code brut.<br>
-                Connectez-vous pour rejoindre ou créer un salon de battle.
-            </p>
-            <a href="{{ path('app_login') }}" class="pixel-btn pixel-btn-primary px-5 py-3">
-                Se connecter
-            </a>
+    <main class="battle-main flex items-center justify-center py-12 min-h-[calc(100vh-120px)]">
+        <div class="container mx-auto px-6 sm:px-8 lg:px-12 flex justify-center">
+            <div class="pixel-card text-center p-8 md:p-12 max-w-xl w-full">
+                <div class="pixel-badge !bg-accent !text-white !border-ink inline-block mb-4">ARÈNE BATTLE</div>
+                <h1 class="pixel-title text-2xl md:text-3xl font-bold text-ink mb-4">Duel Frontend</h1>
+                <p class="text-dim text-base leading-relaxed mb-6">
+                    Affrontez d'autres développeurs en direct sur du code brut.<br>
+                    Connectez-vous pour rejoindre ou créer un salon de battle.
+                </p>
+                <a href="{{ path('app_login') }}" class="pixel-btn pixel-btn-primary px-8 py-3">
+                    Se connecter
+                </a>
+            </div>
         </div>
     </main>
 

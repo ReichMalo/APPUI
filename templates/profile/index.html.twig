@@ -5,22 +5,22 @@
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-5 mb-5">
-        <div class="container">
-            <section class="editorial-hero py-4 mb-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <main class="py-12 mb-12">
+        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+            <section class="editorial-hero py-8 mb-8 border-b-2 border-ink">
+                <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <div class="editorial-tag mb-2">
                             <span>COMPTE UTILISATEUR</span>
                         </div>
-                        <h1 class="editorial-headline mb-1" style="font-size: clamp(2rem, 3.5vw, 2.8rem);">
+                        <h1 class="editorial-headline mb-2 text-2xl md:text-4xl">
                             Profil de <span class="serif-highlight">{{ user.username }}</span>
                         </h1>
-                        <p class="editorial-lead mb-0" style="font-size: 1rem;">
+                        <p class="editorial-lead mb-0 text-base">
                             Consultez vos métriques, vos créations et gérez vos identifiants de sécurité.
                         </p>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="flex items-center gap-2">
                         <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary editorial-btn-sm">
                             + Nouveau composant
                         </a>
@@ -34,48 +34,47 @@
             {# Flash messages #}
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
-                    <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} mb-4 editorial-card p-3" role="alert">
+                    <div class="mb-6 editorial-card p-4 text-sm font-semibold {{ label == 'danger' ? '!border-red-500 !bg-red-50 text-red-700' : '!border-green-600 !bg-green-50 text-green-800' }}" role="alert">
                         {{ message }}
                     </div>
                 {% endfor %}
             {% endfor %}
 
-            <div class="row g-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {# Colonne gauche : infos & métriques #}
-                <div class="col-lg-5">
-                    <div class="editorial-card p-4 mb-4">
+                <div class="lg:col-span-5 space-y-8">
+                    <div class="editorial-card p-6">
                         <span class="editorial-section-tag">IDENTITÉ</span>
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                                 style="width: 64px; height: 64px; background: var(--app-surface-subtle); border: 2px solid var(--app-border); font-size: 1.5rem; color: var(--app-ink);">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-full flex items-center justify-center font-bold bg-surface-subtle border-2 border-ink text-2xl text-ink">
                                 {{ user.username|slice(0, 1)|upper }}
                             </div>
                             <div>
-                                <h2 class="h5 mb-0" style="font-family: var(--font-display); color: var(--app-ink);">
+                                <h2 class="font-display text-lg font-bold text-ink mb-0">
                                     {{ user.username }}
                                 </h2>
-                                <span class="editorial-mono small" style="color: var(--app-text-muted);">
+                                <span class="editorial-mono text-xs text-muted">
                                     {{ user.email }}
                                 </span>
                             </div>
                         </div>
 
-                        <div class="editorial-mono small pt-3" style="border-top: 1px solid var(--app-border); color: var(--app-text-dim);">
-                            <div class="d-flex justify-content-between py-2">
+                        <div class="editorial-mono text-xs pt-4 border-t border-ink text-dim space-y-3">
+                            <div class="flex justify-between py-1">
                                 <span>Date d'inscription :</span>
-                                <span style="color: var(--app-ink); font-weight: 600;">
+                                <span class="text-ink font-semibold">
                                     {{ user.createdAt ? user.createdAt|date('d/m/Y') : 'Inconnue' }}
                                 </span>
                             </div>
-                            <div class="d-flex justify-content-between py-2">
+                            <div class="flex justify-between items-center py-1">
                                 <span>Conditions d'utilisation :</span>
-                                <span class="badge {{ user.cguValidatedAt ? 'bg-success' : 'bg-warning' }}" style="font-family: var(--font-mono);">
+                                <span class="editorial-badge text-[10px] {{ user.cguValidatedAt ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
                                     {{ user.cguValidatedAt ? 'Validées le ' ~ user.cguValidatedAt|date('d/m/Y') : 'En attente' }}
                                 </span>
                             </div>
-                            <div class="d-flex justify-content-between py-2">
+                            <div class="flex justify-between py-1">
                                 <span>Rôle :</span>
-                                <span style="color: var(--app-ink); font-weight: 600;">
+                                <span class="text-ink font-semibold">
                                     {{ 'ROLE_ADMIN' in user.roles ? 'Administrateur' : 'Membre créateur' }}
                                 </span>
                             </div>
@@ -83,86 +82,84 @@
                     </div>
 
                     {# Métriques #}
-                    <div class="editorial-card p-4">
+                    <div class="editorial-card p-6">
                         <span class="editorial-section-tag">TÉLÉMÉTRIE JOUEUR</span>
-                        <h3 class="h6 mb-3" style="font-family: var(--font-display); color: var(--app-ink);">Statistiques</h3>
-                        <div class="row g-3 text-center">
-                            <div class="col-6">
-                                <div class="p-3" style="background: var(--app-surface-subtle); border: 1px solid var(--app-border); border-radius: var(--app-radius-sm);">
-                                    <div class="display-6 fw-bold" style="font-family: var(--font-mono); color: var(--app-ink);">
-                                        {{ componentCount }}
-                                    </div>
-                                    <small class="editorial-mono" style="font-size: 0.72rem; color: var(--app-text-dim);">Composants</small>
+                        <h3 class="font-display text-base font-bold text-ink mb-4">Statistiques</h3>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="p-4 bg-surface-subtle border border-ink rounded-sm">
+                                <div class="font-mono text-3xl font-extrabold text-ink mb-1">
+                                    {{ componentCount }}
                                 </div>
+                                <small class="editorial-mono text-xs text-dim">Composants</small>
                             </div>
-                            <div class="col-6">
-                                <div class="p-3" style="background: var(--app-surface-subtle); border: 1px solid var(--app-border); border-radius: var(--app-radius-sm);">
-                                    <div class="display-6 fw-bold" style="font-family: var(--font-mono); color: var(--app-accent);">
-                                        {{ battlesCount }}
-                                    </div>
-                                    <small class="editorial-mono" style="font-size: 0.72rem; color: var(--app-text-dim);">Battles jouées</small>
+                            <div class="p-4 bg-surface-subtle border border-ink rounded-sm">
+                                <div class="font-mono text-3xl font-extrabold text-accent mb-1">
+                                    {{ battlesCount }}
                                 </div>
+                                <small class="editorial-mono text-xs text-dim">Battles jouées</small>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {# Colonne droite : Sécurité & Mot de passe #}
-                <div class="col-lg-7">
-                    <div class="editorial-card p-4 mb-4">
+                <div class="lg:col-span-7 space-y-8">
+                    <div class="editorial-card p-6 md:p-8">
                         <span class="editorial-section-tag">SÉCURITÉ</span>
-                        <h2 class="h5 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Modifier mon mot de passe</h2>
-                        <p class="small mb-4" style="color: var(--app-text-muted);">
+                        <h2 class="font-display text-lg font-bold text-ink mb-1">Modifier mon mot de passe</h2>
+                        <p class="text-sm text-muted mb-6">
                             Choisissez un mot de passe robuste d'au moins 6 caractères pour sécuriser votre compte.
                         </p>
 
-                        {{ form_start(passwordForm) }}
-                            <div class="mb-3">
-                                {{ form_row(passwordForm.currentPassword) }}
-                            </div>
-                            <div class="mb-3">
-                                {{ form_row(passwordForm.plainPassword.first) }}
-                            </div>
-                            <div class="mb-4">
-                                {{ form_row(passwordForm.plainPassword.second) }}
-                            </div>
-                            <button type="submit" class="editorial-btn editorial-btn-primary">
-                                Mettre à jour le mot de passe
-                            </button>
-                        {{ form_end(passwordForm) }}
+                        <div class="editorial-form">
+                            {{ form_start(passwordForm, {'attr': {'class': 'space-y-4'}}) }}
+                                <div>
+                                    {{ form_row(passwordForm.currentPassword, {'attr': {'class': 'editorial-input'}}) }}
+                                </div>
+                                <div>
+                                    {{ form_row(passwordForm.plainPassword.first, {'attr': {'class': 'editorial-input'}}) }}
+                                </div>
+                                <div>
+                                    {{ form_row(passwordForm.plainPassword.second, {'attr': {'class': 'editorial-input'}}) }}
+                                </div>
+                                <button type="submit" class="editorial-btn editorial-btn-primary mt-2">
+                                    Mettre à jour le mot de passe
+                                </button>
+                            {{ form_end(passwordForm) }}
+                        </div>
                     </div>
 
                     {# Derniers composants #}
-                    <div class="editorial-card p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="editorial-card p-6 md:p-8">
+                        <div class="flex justify-between items-center mb-4 pb-3 border-b border-ink">
                             <div>
                                 <span class="editorial-section-tag mb-0">DERNIERS PROJETS</span>
-                                <h3 class="h5 mb-0" style="font-family: var(--font-display); color: var(--app-ink);">Composants récents</h3>
+                                <h3 class="font-display text-base font-bold text-ink mb-0">Composants récents</h3>
                             </div>
-                            <a href="{{ path('app_publication') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm" style="font-size: 0.75rem;">
+                            <a href="{{ path('app_publication') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm text-xs">
                                 Voir tout &rarr;
                             </a>
                         </div>
 
                         {% if recentComponents is empty %}
-                            <p class="small text-muted mb-0">Vous n'avez pas encore publié de composant.</p>
+                            <p class="text-sm text-muted mb-0">Vous n'avez pas encore publié de composant.</p>
                         {% else %}
-                            <div class="list-group list-group-flush">
+                            <div class="divide-y divide-ink">
                                 {% for comp in recentComponents %}
-                                    <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom" style="border-color: var(--app-border) !important; background: transparent;">
-                                        <div>
-                                            <a href="{{ path('app_publication_detail', {'slug': comp.slug}) }}" class="fw-bold text-decoration-none" style="color: var(--app-ink);">
+                                    <div class="flex justify-between items-center py-3">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ path('app_publication_detail', {'slug': comp.slug}) }}" class="font-bold text-ink hover:text-accent">
                                                 {{ comp.name }}
                                             </a>
                                             {% if comp.type %}
-                                                <span class="editorial-badge ms-2" style="font-size: 0.65rem;">{{ comp.type.value }}</span>
+                                                <span class="editorial-badge text-[10px]">{{ comp.type.value }}</span>
                                             {% endif %}
                                         </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="editorial-badge {{ comp.status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}" style="font-size: 0.65rem;">
+                                        <div class="flex items-center gap-3">
+                                            <span class="editorial-badge text-[10px] {{ comp.status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
                                                 {{ comp.status == 'published' ? 'En ligne' : 'Brouillon' }}
                                             </span>
-                                            <small class="editorial-mono text-muted" style="font-size: 0.7rem;">
+                                            <small class="editorial-mono text-xs text-dim">
                                                 {{ comp.createdAt|date('d/m/Y') }}
                                             </small>
                                         </div>

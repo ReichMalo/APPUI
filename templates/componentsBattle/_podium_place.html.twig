@@ -1,15 +1,14 @@
 {# params : result { rank, author, votes }, height (px) #}
-<div class="col-4 text-center">
-    <div class="mb-2">
-        <div class="rounded-1 d-inline-flex align-items-center justify-content-center mx-auto fw-bold"
-             style="width:58px;height:58px;background:var(--pixel-surface-alt);border:2px solid {{ result.rank == 1 ? 'var(--pixel-accent)' : 'var(--pixel-border)' }};color:{{ result.rank == 1 ? 'var(--pixel-accent)' : 'var(--pixel-ink)' }};font-family:'Unbounded',monospace;font-size:1.2rem;">
+<div class="col-4 text-center w-full">
+    <div class="mb-3">
+        <div class="w-14 h-14 bg-surface-alt border-2 {{ result.rank == 1 ? 'border-accent text-accent' : 'border-ink text-ink' }} font-display text-lg rounded-sm inline-flex items-center justify-center mx-auto font-bold">
             {{ result.author|first|upper }}
         </div>
-        <h3 class="h6 mt-2 mb-0 fw-bold" style="font-family:'Unbounded',monospace;font-size:0.75rem;color:var(--pixel-ink);">{{ result.author }}</h3>
-        <small style="font-family:'JetBrains Mono',monospace;color:var(--pixel-text-dim);">{{ result.votes }} vote{{ result.votes > 1 ? 's' : '' }}</small>
+        <h3 class="font-display text-xs font-bold text-ink mt-2 mb-0 truncate">{{ result.author }}</h3>
+        <small class="font-mono text-xs text-dim">{{ result.votes }} vote{{ result.votes > 1 ? 's' : '' }}</small>
     </div>
-    <div class="pixel-card d-flex align-items-start justify-content-center pt-3"
-         style="height: {{ height }}px; border-color: {{ result.rank == 1 ? 'var(--pixel-accent)' : 'var(--pixel-border)' }} !important; font-family:'Unbounded',monospace; font-size:1.8rem; font-weight:900; color: {{ result.rank == 1 ? 'var(--pixel-accent)' : 'var(--pixel-ink)' }};">
+    <div class="pixel-card flex items-start justify-center pt-3 font-display text-3xl font-black {{ result.rank == 1 ? '!border-accent text-accent' : '!border-ink text-ink' }}"
+         style="height: {{ height }}px;">
         {{ result.rank }}
     </div>
 </div>

@@ -5,18 +5,18 @@
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="pt-5 pb-5 mb-5 d-flex align-items-center" style="min-height: calc(100vh - 250px);">
-        <div class="container text-center py-5">
-            <span class="editorial-mono text-danger mb-2 d-block" style="font-size: 0.85rem; letter-spacing: 0.15em;">
+    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-250px)]">
+        <div class="container mx-auto px-6 sm:px-8 lg:px-12 text-center py-8">
+            <span class="editorial-mono text-red-600 mb-3 block text-sm tracking-widest font-bold">
                 ERREUR SYSTÈME {{ status_code|default('') }}
             </span>
-            <h1 class="editorial-headline my-3" style="font-size: clamp(2.5rem, 6vw, 4.5rem);">
+            <h1 class="editorial-headline my-4 text-3xl sm:text-5xl md:text-6xl">
                 UNE ERREUR EST SURVENUE
             </h1>
-            <p class="editorial-lead mx-auto mb-4" style="max-width: 540px;">
+            <p class="editorial-lead mx-auto mb-8 max-w-lg text-base">
                 {{ status_text|default('Une anomalie inattendue a été rencontrée lors du traitement de votre requête.') }}
             </p>
-            <div class="d-flex justify-content-center flex-wrap gap-3">
+            <div class="flex justify-center flex-wrap gap-4">
                 <a href="{{ path('app_home') }}" class="editorial-btn editorial-btn-primary">
                     Retour à l'accueil
                 </a>

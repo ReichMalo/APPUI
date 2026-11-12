@@ -31,10 +31,10 @@
 </html>
 {% endset %}
 
-<div class="col-md-6 col-xl-4">
-    <article class="editorial-card">
+<div class="col-md-6 col-xl-4 w-full">
+    <article class="editorial-card h-full">
         <div class="editorial-card-header">
-            <span class="editorial-mono fw-bold" style="font-size: 0.72rem; color: var(--app-text-dim);">
+            <span class="editorial-mono font-bold text-xs text-dim">
                 #{{ component.id }}
             </span>
             <span class="editorial-badge {{ status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
@@ -42,45 +42,45 @@
             </span>
         </div>
 
-        <div class="editorial-card-body d-flex flex-column gap-3">
+        <div class="editorial-card-body flex flex-col gap-3">
             <div>
-                <h3 class="h5 mb-1" style="font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 800; color: var(--app-ink);">
+                <h3 class="font-display tracking-tight font-extrabold text-ink text-lg mb-1">
                     {{ component.name }}
                 </h3>
-                <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                <div class="flex items-center flex-wrap gap-2 mt-1">
                     {% if component.type %}
-                        <span class="editorial-badge" style="font-size: 0.65rem; background: var(--app-surface-subtle); border-color: var(--app-border); color: var(--app-ink);">
+                        <span class="editorial-badge text-[10px] bg-surface-subtle border-ink text-ink">
                             {{ component.type.value }}
                         </span>
                     {% endif %}
                     {% if latestVersion %}
-                        <span class="editorial-badge" style="font-size: 0.65rem; border-color: var(--app-accent); color: var(--app-accent);">
+                        <span class="editorial-badge text-[10px] border-accent text-accent">
                             v{{ latestVersion.version }}
                         </span>
                     {% endif %}
                     {% if component.author %}
-                        <span class="editorial-mono small" style="font-size: 0.72rem; color: var(--app-text-muted);">
+                        <span class="editorial-mono text-xs text-muted">
                             par @{{ component.author.username }}
                         </span>
                     {% endif %}
                 </div>
             </div>
 
-            <p class="small mb-0" style="color: var(--app-text-muted); min-height: 2.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+            <p class="text-sm text-muted mb-0 min-h-[2.5rem] line-clamp-2 leading-relaxed">
                 {{ component.description|default('Composant modulaire brut sans dépendance externe.') }}
             </p>
 
-            <div class="component-preview" style="height: 195px; background: var(--app-surface-subtle); border: 2px solid var(--app-border); border-radius: var(--app-radius-sm); overflow: hidden; position: relative;">
+            <div class="h-[195px] bg-surface-subtle border-2 border-ink rounded-sm overflow-hidden relative">
                 {% if previewCode and previewCode != 'vide' %}
                     <iframe
-                        class="w-100 h-100 border-0 bg-white"
+                        class="w-full h-full border-0 bg-white"
                         title="Prévisualisation de {{ component.name }}"
                         sandbox="allow-scripts"
                         srcdoc="{{ cardDoc|e('html_attr') }}"
                         loading="lazy"
                     ></iframe>
                 {% else %}
-                    <div class="d-flex align-items-center justify-content-center h-100 p-3 text-center" style="color: var(--app-text-dim); font-family: var(--font-mono); font-size: 0.75rem;">
+                    <div class="flex items-center justify-center h-full p-3 text-center text-dim font-mono text-xs">
                         [ AUCUN APERÇU FOURNI ]
                     </div>
                 {% endif %}
@@ -88,7 +88,7 @@
         </div>
 
         <div class="editorial-card-footer">
-            <span class="editorial-mono" style="font-size: 0.7rem; color: var(--app-text-dim);">
+            <span class="editorial-mono text-xs text-dim">
                 {{ component.createdAt ? component.createdAt|date('d.m.Y') : '' }}
             </span>
             <a href="{{ path(
@@ -96,7 +96,7 @@
                     ? 'app_publication_detail'
                     : 'app_component_detail',
                 {slug: component.slug}
-            ) }}" class="editorial-btn editorial-btn-outline editorial-btn-sm" style="font-size: 0.68rem; padding: 0.35rem 0.8rem;">
+            ) }}" class="editorial-btn editorial-btn-outline editorial-btn-sm text-[11px] px-3 py-1.5">
                 Inspecter
             </a>
         </div>

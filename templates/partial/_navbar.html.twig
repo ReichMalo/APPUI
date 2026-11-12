@@ -1,85 +1,98 @@
 {% set currentRoute = app.request.attributes.get('_route') %}
 
-<nav class="editorial-navbar navbar navbar-expand-lg">
-    <div class="container py-2">
-        <a class="editorial-brand" href="{{ path('app_home') }}">
-            <span>APPUI</span>
-        </a>
+<header class="editorial-navbar sticky top-0 z-50">
+    <div class="container mx-auto px-6 sm:px-8 lg:px-12 py-3">
+        <div class="flex items-center justify-between gap-4">
+            {# Marque / Logo #}
+            <a class="editorial-brand flex items-center gap-2" href="{{ path('app_home') }}">
+                <span class="font-display font-black text-2xl tracking-tight text-ink">APPUI</span>
+            </a>
 
-        <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navigationPrincipale" aria-controls="navigationPrincipale" aria-expanded="false" aria-label="Afficher le menu" style="color:var(--app-ink);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-        </button>
+            {# Menu principal Desktop #}
+            <nav class="hidden lg:flex items-center gap-1" aria-label="Navigation principale">
+                <a class="editorial-nav-link {{ currentRoute == 'app_home' ? 'active' : '' }}"
+                   href="{{ path('app_home') }}"
+                   {% if currentRoute == 'app_home' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">00</span>
+                    <span>Accueil</span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_component' ? 'active' : '' }}"
+                   href="{{ path('app_componentPage') }}"
+                   {% if currentRoute starts with 'app_component' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">01</span>
+                    <span>Composants</span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_battle' ? 'active' : '' }}"
+                   href="{{ path('app_battle_lobby') }}"
+                   {% if currentRoute starts with 'app_battle' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">02</span>
+                    <span>Battles</span>
+                    <span class="nav-live-dot" title="Arène en direct"><span class="sr-only">(Arène en direct)</span></span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_publication' ? 'active' : '' }}"
+                   href="{{ path('app_publication') }}"
+                   {% if currentRoute starts with 'app_publication' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">03</span>
+                    <span>Publications</span>
+                </a>
+            </nav>
 
-        <div class="collapse navbar-collapse" id="navigationPrincipale">
-            <ul class="navbar-nav mx-auto gap-lg-1 my-3 my-lg-0">
-                <li class="nav-item">
-                    <a class="editorial-nav-link {{ currentRoute == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">
-                        <span class="nav-num">00</span>
-                        <span>Accueil</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="editorial-nav-link {{ currentRoute starts with 'app_component' ? 'active' : '' }}" href="{{ path('app_componentPage') }}">
-                        <span class="nav-num">01</span>
-                        <span>Composants</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="editorial-nav-link {{ currentRoute starts with 'app_battle' ? 'active' : '' }}" href="{{ path('app_battle_lobby') }}">
-                        <span class="nav-num">02</span>
-                        <span>Battles</span>
-                        <span class="nav-live-dot" title="Arène en direct"></span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="editorial-nav-link {{ currentRoute starts with 'app_publication' ? 'active' : '' }}" href="{{ path('app_publication') }}">
-                        <span class="nav-num">03</span>
-                        <span>Publications</span>
-                    </a>
-                </li>
-            </ul>
-
-            <div class="d-flex align-items-center gap-2">
+            {# Actions Desktop (droite) #}
+            <div class="hidden lg:flex items-center gap-2">
                 {% if app.user %}
-                    <div class="dropdown">
+                    {% set displayName = app.user.username ?? app.user.userIdentifier %}
+                    <div class="relative" id="userMenuContainerDesktop">
                         <button
-                            class="editorial-btn editorial-btn-outline editorial-btn-sm d-flex align-items-center gap-2"
+                            id="userMenuBtnDesktop"
+                            class="editorial-btn editorial-btn-outline editorial-btn-sm flex items-center gap-2"
                             type="button"
-                            data-bs-toggle="dropdown"
                             aria-expanded="false"
-                            aria-label="Menu du profil"
+                            aria-haspopup="true"
+                            aria-controls="userDropdownDesktop"
+                            aria-label="Menu du profil de {{ displayName }}"
                         >
                             {% if app.user.profileImage is defined and app.user.profileImage %}
                                 <img
-                                    class="rounded-circle object-fit-cover"
+                                    class="w-5 h-5 rounded-full object-cover"
                                     src="{{ app.user.profileImage }}"
                                     alt="Photo de profil"
-                                    style="width: 20px; height: 20px;"
                                 >
                             {% else %}
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-1 fw-bold" style="width: 20px; height: 20px; background: var(--app-accent); color: #ffffff; font-size: 0.65rem;">
-                                    {{ app.user.username|slice(0, 1)|upper }}
+                                <span class="w-5 h-5 inline-flex items-center justify-center rounded-sm font-bold bg-accent text-white text-[10px]">
+                                    {{ displayName|slice(0, 1)|upper }}
                                 </span>
                             {% endif %}
-                            <span class="text-truncate editorial-mono fw-bold" style="max-width: 120px;">{{ app.user.username }}</span>
+                            <span class="truncate max-w-[120px] editorial-mono font-bold">{{ displayName }}</span>
+                            <svg class="w-3.5 h-3.5 transition-transform" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                            </svg>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end editorial-dropdown-menu">
-                            <li><span class="dropdown-item-text fw-bold">{{ app.user.username }}</span></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ path('app_profile') }}">Mon profil</a></li>
-                            <li><a class="dropdown-item" href="{{ path('app_publication') }}">Mes publications</a></li>
-                            <li><a class="dropdown-item" href="{{ path('app_publication_create') }}">Créer un composant</a></li>
+                        <div id="userDropdownDesktop"
+                             class="hidden absolute right-0 mt-2 w-56 bg-surface border-2 border-ink rounded-sm shadow-[4px_4px_0px_#16343c] py-2 z-50 font-mono text-xs">
+                            <div class="px-4 py-2 border-b border-ink/20">
+                                <span class="text-dim text-[10px] block font-bold">CONNECTÉ</span>
+                                <strong class="text-ink text-sm font-bold block truncate">{{ displayName }}</strong>
+                            </div>
+                            <a class="block px-4 py-2.5 text-ink hover:bg-surface-subtle hover:text-accent transition-colors font-medium" href="{{ path('app_profile') }}">
+                                Mon profil
+                            </a>
+                            <a class="block px-4 py-2.5 text-ink hover:bg-surface-subtle hover:text-accent transition-colors font-medium" href="{{ path('app_publication') }}">
+                                Mes publications
+                            </a>
+                            <a class="block px-4 py-2.5 text-ink hover:bg-surface-subtle hover:text-accent transition-colors font-medium" href="{{ path('app_publication_create') }}">
+                                + Créer un composant
+                            </a>
                             {% if is_granted('ROLE_ADMIN') %}
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item fw-bold text-primary" href="{{ path('app_admin') }}">Administration</a></li>
+                                <div class="border-t border-ink/20 my-1"></div>
+                                <a class="block px-4 py-2.5 text-accent hover:bg-surface-subtle font-bold transition-colors" href="{{ path('app_admin') }}">
+                                    Administration
+                                </a>
                             {% endif %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}">Se déconnecter</a></li>
-                        </ul>
+                            <div class="border-t border-ink/20 my-1"></div>
+                            <a class="block px-4 py-2.5 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors font-bold" href="{{ path('app_logout') }}">
+                                Se déconnecter
+                            </a>
+                        </div>
                     </div>
                 {% else %}
                     <a href="{{ path('app_login') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm">
@@ -90,6 +103,95 @@
                     </a>
                 {% endif %}
             </div>
+
+            {# Bouton Burger Mobile #}
+            <button id="navbarBurgerBtn"
+                    class="lg:hidden p-2.5 border-2 border-ink rounded-sm bg-surface text-ink hover:bg-surface-subtle transition-colors focus:outline-none focus:ring-2 focus:ring-ink"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="navbarMenuMobile"
+                    aria-label="Afficher le menu de navigation">
+                {# Icône 3 barres (ouvert) #}
+                <svg id="navbarIconOpen" class="w-6 h-6 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+                {# Icône croix (fermer) #}
+                <svg id="navbarIconClose" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        {# Menu Déroulant Mobile #}
+        <div id="navbarMenuMobile"
+             class="hidden lg:hidden pt-4 pb-2 border-t-2 border-ink mt-3">
+            <nav class="flex flex-col gap-2 mb-4" aria-label="Navigation mobile">
+                <a class="editorial-nav-link {{ currentRoute == 'app_home' ? 'active' : '' }}"
+                   href="{{ path('app_home') }}"
+                   {% if currentRoute == 'app_home' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">00</span>
+                    <span>Accueil</span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_component' ? 'active' : '' }}"
+                   href="{{ path('app_componentPage') }}"
+                   {% if currentRoute starts with 'app_component' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">01</span>
+                    <span>Composants</span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_battle' ? 'active' : '' }}"
+                   href="{{ path('app_battle_lobby') }}"
+                   {% if currentRoute starts with 'app_battle' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">02</span>
+                    <span>Battles</span>
+                    <span class="nav-live-dot" title="Arène en direct"><span class="sr-only">(Arène en direct)</span></span>
+                </a>
+                <a class="editorial-nav-link {{ currentRoute starts with 'app_publication' ? 'active' : '' }}"
+                   href="{{ path('app_publication') }}"
+                   {% if currentRoute starts with 'app_publication' %}aria-current="page"{% endif %}>
+                    <span class="nav-num">03</span>
+                    <span>Publications</span>
+                </a>
+            </nav>
+
+            <div class="pt-3 border-t border-ink/20 flex flex-col gap-2">
+                {% if app.user %}
+                    {% set displayName = app.user.username ?? app.user.userIdentifier %}
+                    <div class="p-3 bg-surface border-2 border-ink rounded-sm mb-2 font-mono text-xs">
+                        <div class="flex items-center gap-2 mb-3">
+                            {% if app.user.profileImage is defined and app.user.profileImage %}
+                                <img class="w-7 h-7 rounded-full object-cover" src="{{ app.user.profileImage }}" alt="Photo de profil">
+                            {% else %}
+                                <span class="w-7 h-7 inline-flex items-center justify-center rounded-sm font-bold bg-accent text-white text-xs">
+                                    {{ displayName|slice(0, 1)|upper }}
+                                </span>
+                            {% endif %}
+                            <div>
+                                <span class="text-dim text-[10px] block font-bold">CONNECTÉ</span>
+                                <strong class="text-ink text-sm font-bold">{{ displayName }}</strong>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <a class="py-1.5 px-2 hover:bg-surface-subtle text-ink rounded font-semibold transition-colors" href="{{ path('app_profile') }}">Mon profil</a>
+                            <a class="py-1.5 px-2 hover:bg-surface-subtle text-ink rounded font-semibold transition-colors" href="{{ path('app_publication') }}">Mes publications</a>
+                            <a class="py-1.5 px-2 hover:bg-surface-subtle text-ink rounded font-semibold transition-colors" href="{{ path('app_publication_create') }}">+ Créer un composant</a>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a class="py-1.5 px-2 hover:bg-surface-subtle text-accent rounded font-bold transition-colors" href="{{ path('app_admin') }}">Administration</a>
+                            {% endif %}
+                            <a class="py-1.5 px-2 hover:bg-red-50 text-red-600 rounded font-bold transition-colors mt-1" href="{{ path('app_logout') }}">Se déconnecter</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="editorial-btn editorial-btn-outline w-full justify-center">
+                        Connexion
+                    </a>
+                    <a href="{{ path('app_register') }}" class="editorial-btn editorial-btn-primary w-full justify-center">
+                        S'inscrire
+                    </a>
+                {% endif %}
+            </div>
         </div>
     </div>
-</nav>
+</header>

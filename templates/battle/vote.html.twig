@@ -4,40 +4,39 @@
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
-    {% include 'componentsBattle/_battle_styles.html.twig' %}
 
     <main class="battle-main">
         {% include 'componentsBattle/_hero.html.twig' with {
             title: 'Phase de vote',
-            subtitle: 'Battle ' ~ battle.code ~ ' : evaluez les composants des adversaires.',
+            subtitle: 'Battle ' ~ battle.code ~ ' : évaluez les composants des adversaires.',
             current: 4
         } %}
 
         {# Conteneur de toasts #}
         <div id="toast-container" class="pixel-toast-container"></div>
 
-        <section class="py-5">
-            <div class="container">
+        <section class="py-12">
+            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
 
                 {% if hasVoted is defined and hasVoted %}
                     {# Attente des autres votes #}
-                    <div class="pixel-card text-center py-5 px-4 mb-4 mx-auto" style="max-width:680px;">
-                        <div class="pixel-badge pixel-badge-cyan d-inline-block mb-3">VOTE ENREGISTRE</div>
-                        <h2 class="pixel-title h4 mb-3">Vote valide</h2>
-                        <p class="mb-3" style="color:var(--pixel-text-dim);">
+                    <div class="pixel-card text-center py-12 px-6 mb-8 mx-auto max-w-2xl">
+                        <div class="pixel-badge inline-block mb-3">VOTE ENREGISTRÉ</div>
+                        <h2 class="pixel-title text-2xl font-bold mb-3">Vote validé</h2>
+                        <p class="text-dim text-sm mb-4">
                             En attente que les autres joueurs votent...
                         </p>
-                        <div class="mb-3">
+                        <div class="mb-4">
                             <span id="countdown-badge-waiting" class="pixel-timer">Temps : ...</span>
                         </div>
-                        <div class="d-inline-block pixel-badge pixel-badge-pink px-4 py-2 fs-6 mb-4" id="voted-counter">
-                            {{ votedCount }} / {{ totalCount }} joueurs ont vote
+                        <div class="inline-block pixel-badge !bg-accent !text-white !border-ink px-6 py-2 text-sm mb-6" id="voted-counter">
+                            {{ votedCount }} / {{ totalCount }} joueurs ont voté
                         </div>
 
                         <div class="mt-4">
-                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-inline">
+                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="inline">
                                 <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
-                                <button type="submit" class="pixel-btn pixel-btn-secondary px-4"
+                                <button type="submit" class="pixel-btn pixel-btn-outline px-6"
                                         onclick="return confirm('Quitter la battle ?')">
                                     Quitter la battle
                                 </button>
@@ -50,13 +49,13 @@
                     <form id="vote-form" action="{{ path('app_battle_vote', { code: battle.code }) }}" method="post">
                         <input type="hidden" name="_token" value="{{ csrf_token('battle_vote_' ~ battle.code) }}">
 
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-ink">
                             <div>
-                                <h2 class="pixel-title h5 mb-2">Composants en lice</h2>
-                                <p class="mb-0" style="color:var(--pixel-text-dim);">Votre propre composant est exclu. Votez pour le meilleur travail.</p>
+                                <h2 class="pixel-title text-xl font-bold mb-1">Composants en lice</h2>
+                                <p class="text-dim text-sm mb-0">Votre propre composant est exclu. Votez pour le meilleur travail.</p>
                             </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="pixel-badge pixel-badge-cyan">
+                            <div class="flex items-center gap-3">
+                                <span class="pixel-badge">
                                     {{ submissions|length }} composant{{ submissions|length > 1 ? 's' : '' }}
                                 </span>
                                 <span id="countdown-badge" class="pixel-timer">Temps : ...</span>
@@ -64,80 +63,41 @@
                         </div>
 
                         {% if submissions is empty %}
-                            <div class="pixel-card text-center py-5">
-                                <p class="mb-0" style="color: var(--pixel-text-dim);">Aucun composant adverse disponible pour le vote.</p>
+                            <div class="pixel-card text-center py-12">
+                                <p class="text-dim text-sm mb-0">Aucun composant adverse disponible pour le vote.</p>
                             </div>
                         {% else %}
-                            <style>
-                                .submission-vote-card {
-                                    position: relative;
-                                    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-                                    cursor: pointer;
-                                    border: 2px solid var(--pixel-border) !important;
-                                }
-                                .submission-vote-card:hover {
-                                    border-color: var(--pixel-accent) !important;
-                                }
-                                .submission-vote-card.is-selected {
-                                    border: 3px solid var(--pixel-accent) !important;
-                                    box-shadow: 0 0 0 4px rgba(237, 117, 94, 0.4), 0 8px 24px rgba(237, 117, 94, 0.25) !important;
-                                    transform: translateY(-4px);
-                                    background: rgba(237, 117, 94, 0.04);
-                                }
-                                .submission-vote-card.is-selected .vote-radio-label {
-                                    background: var(--pixel-accent) !important;
-                                    color: #ffffff !important;
-                                    border-color: var(--pixel-accent) !important;
-                                    box-shadow: 0 0 10px rgba(237, 117, 94, 0.5);
-                                }
-                                .selected-vote-badge {
-                                    display: none;
-                                    position: absolute;
-                                    top: 10px;
-                                    right: 10px;
-                                    z-index: 5;
-                                }
-                                .submission-vote-card.is-selected .selected-vote-badge {
-                                    display: inline-block;
-                                    animation: badgePop 0.25s ease-out;
-                                }
-                                @keyframes badgePop {
-                                    0% { transform: scale(0.7); opacity: 0; }
-                                    100% { transform: scale(1); opacity: 1; }
-                                }
-                            </style>
-
-                            <div class="row g-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {% for submission in submissions %}
                                     {% include 'componentsBattle/_submission_card.html.twig' %}
                                 {% endfor %}
                             </div>
 
                             {# Indicateur visuel du vote actuellement sélectionné #}
-                            <div id="vote-selection-alert" class="pixel-card p-3 mt-4 d-none text-center" style="background: rgba(237, 117, 94, 0.12); border: 2px solid var(--pixel-accent) !important;">
-                                <span class="pixel-badge pixel-badge-pink mb-2 d-inline-block">✓ COMPOSANT SÉLECTIONNÉ</span>
-                                <p class="mb-0 fw-bold" style="font-family: 'Unbounded', monospace; font-size: 0.9rem; color: var(--pixel-ink);">
-                                    Vous avez sélectionné le composant de <span id="voted-player-name" style="color: var(--pixel-accent);"></span>.
+                            <div id="vote-selection-alert" class="pixel-card p-4 mt-8 hidden d-none text-center !bg-accent/10 !border-accent">
+                                <span class="pixel-badge !bg-accent !text-white !border-ink mb-2 inline-block">✓ COMPOSANT SÉLECTIONNÉ</span>
+                                <p class="font-display font-bold text-sm text-ink mb-1">
+                                    Vous avez sélectionné le composant de <span id="voted-player-name" class="text-accent"></span>.
                                 </p>
-                                <small class="d-block mt-1" style="color:var(--pixel-text-dim);">Cliquez sur « Confirmer mon vote » ci-dessous pour valider votre choix.</small>
+                                <small class="text-dim text-xs block">Cliquez sur « Confirmer mon vote » ci-dessous pour valider votre choix.</small>
                             </div>
                         {% endif %}
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-5">
-                            <button type="button" class="pixel-btn pixel-btn-secondary px-4"
+                        <div class="flex flex-wrap justify-between items-center gap-4 mt-8">
+                            <button type="button" class="pixel-btn pixel-btn-outline px-6"
                                     onclick="if(confirm('Quitter la battle ?')) document.getElementById('leave-battle-form').submit();">
                                 Quitter la battle
                             </button>
 
                             {% if submissions is not empty %}
-                                <button type="submit" id="btn-submit-vote" class="pixel-btn pixel-btn-primary px-5 py-3" disabled>
+                                <button type="submit" id="btn-submit-vote" class="pixel-btn pixel-btn-primary px-8 py-3" disabled>
                                     Confirmer mon vote
                                 </button>
                             {% endif %}
                         </div>
                     </form>
 
-                    <form id="leave-battle-form" action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-none">
+                    <form id="leave-battle-form" action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="hidden d-none">
                         <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
                     </form>
                 {% endif %}
@@ -191,6 +151,7 @@
 
                         if (alertBox && votedPlayerSpan) {
                             votedPlayerSpan.textContent = radio.dataset.author || 'ce participant';
+                            alertBox.classList.remove('hidden');
                             alertBox.classList.remove('d-none');
                         }
 
@@ -271,14 +232,14 @@
                     if (data.type === 'player_voted') {
                         const counter = document.getElementById('voted-counter');
                         if (counter) {
-                            counter.textContent = data.votedCount + ' / ' + data.totalCount + ' joueurs ont vote';
+                            counter.textContent = data.votedCount + ' / ' + data.totalCount + ' joueurs ont voté';
                         }
                     }
 
                     if (data.type === 'player_left') {
-                        showToast('Le joueur ' + data.player + ' a quitte la battle.');
+                        showToast('Le joueur ' + data.player + ' a quitté la battle.');
                         if (data.isSolo) {
-                            showToast('Vous etes desormais seul dans la battle (Mode Solo).', true);
+                            showToast('Vous êtes désormais seul dans la battle (Mode Solo).', true);
                         }
                     }
 

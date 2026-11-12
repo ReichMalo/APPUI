@@ -1,0 +1,369 @@
+{% set latestVer = component.latestVersion %}
+{% set initialCode = latestVer ? latestVer.code : '' %}
+
+{% set initialDoc %}
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
+        <style>
+            *, *::before, *::after { box-sizing: border-box; }
+            iframe { display: none !important; }
+            html {
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                margin: 0;
+                padding: 24px;
+                min-height: 100%;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                align-items: safe center;
+                justify-content: safe center;
+                font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                background-color: transparent;
+            }
+        </style>
+    </head>
+    <body>{{ initialCode|raw }}</body>
+</html>
+{% endset %}
+
+<div class="editorial-card p-4 md:p-6">
+    <div class="flex justify-between items-center mb-4 pb-4 border-b border-ink">
+        <div>
+            <span class="editorial-mono text-xs text-dim block">{{ subtitle|default('COMPOSANT INSPECTEUR') }}</span>
+            <h1 class="font-display text-2xl font-bold text-ink mb-0">{{ component.name }}</h1>
+        </div>
+        <span class="editorial-badge {{ component.status == 'published' ? 'editorial-badge-success' : 'editorial-badge-draft' }}">
+            {{ component.status == 'published' ? 'Publié' : 'Brouillon' }}
+        </span>
+    </div>
+
+    <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+        <div class="inline-flex rounded-sm shadow-sm" role="tablist" aria-label="Mode d'affichage">
+            <button
+                type="button"
+                role="tab"
+                id="tabPreview"
+                aria-selected="true"
+                aria-controls="previewContainer"
+                class="editorial-btn editorial-btn-primary editorial-btn-sm !rounded-r-none"
+            >
+                Aperçu
+            </button>
+            <button
+                type="button"
+                role="tab"
+                id="tabCode"
+                aria-selected="false"
+                aria-controls="codeWrapper"
+                class="editorial-btn editorial-btn-outline editorial-btn-sm !rounded-l-none -ml-[2px]"
+            >
+                Afficher le code
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="hidden sm:inline-flex rounded-sm shadow-sm" role="group" aria-label="Format d'écran" id="viewportControls">
+                <button
+                    type="button"
+                    class="editorial-btn editorial-btn-primary editorial-btn-sm !rounded-r-none !px-2.5 text-xs font-mono"
+                    data-viewport="100%"
+                    aria-pressed="true"
+                    title="Format bureau 100%"
+                >
+                    100%
+                </button>
+                <button
+                    type="button"
+                    class="editorial-btn editorial-btn-outline editorial-btn-sm !rounded-none -ml-[2px] !px-2.5 text-xs font-mono"
+                    data-viewport="768px"
+                    aria-pressed="false"
+                    title="Format tablette (768px)"
+                >
+                    768px
+                </button>
+                <button
+                    type="button"
+                    class="editorial-btn editorial-btn-outline editorial-btn-sm !rounded-l-none -ml-[2px] !px-2.5 text-xs font-mono"
+                    data-viewport="375px"
+                    aria-pressed="false"
+                    title="Format mobile (375px)"
+                >
+                    375px
+                </button>
+            </div>
+
+            <button
+                type="button"
+                class="editorial-btn editorial-btn-outline editorial-btn-sm !px-2.5"
+                id="btnExpandPreview"
+                aria-expanded="false"
+                aria-label="Agrandir la hauteur de l'aperçu"
+                title="Agrandir / réduire la hauteur"
+            >
+                <span id="expandIcon" aria-hidden="true">⤢</span>
+            </button>
+
+            <button
+                type="button"
+                class="editorial-btn editorial-btn-outline editorial-btn-sm"
+                id="btnCopyCode"
+                title="Copier le code source de cette version"
+                aria-label="Copier le code source"
+            >
+                <span id="copyIcon" aria-hidden="true">📋</span>
+                <span id="copyText" aria-live="polite">Copier le code</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="w-full transition-all duration-200" id="previewContainer" role="tabpanel" aria-labelledby="tabPreview">
+        <div class="component-detail-preview relative" data-detail-preview id="previewWrapper">
+            <iframe
+                class="w-full h-full border-0 bg-white block absolute inset-0"
+                title="Prévisualisation de {{ component.name }}"
+                sandbox="allow-scripts"
+                data-preview-frame
+                srcdoc="{{ initialDoc|e('html_attr') }}"
+            ></iframe>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 hidden text-center text-dim font-mono text-xs" data-empty-preview>
+                AUCUNE PRÉVISUALISATION DISPONIBLE
+            </div>
+        </div>
+    </div>
+
+    <div id="codeWrapper" role="tabpanel" aria-labelledby="tabCode" class="hidden bg-[#111b1e] border-2 border-ink rounded-sm overflow-hidden">
+        <div class="flex justify-between items-center px-4 py-2.5 border-b border-white/10 bg-black/20">
+            <span class="editorial-mono text-xs text-slate-400">CODE SOURCE (HTML / CSS / JS)</span>
+            <span class="editorial-badge text-[10px] border-accent text-accent" id="currentVersionBadge">
+                v{{ latestVer ? latestVer.version : '1.0.0' }}
+            </span>
+        </div>
+        <pre class="p-4 m-0 max-h-[480px] overflow-auto text-slate-50 font-mono text-xs leading-relaxed whitespace-pre-wrap"><code id="codeContent">{{ initialCode }}</code></pre>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const previewContainer = document.getElementById('previewContainer');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const codeWrapper = document.getElementById('codeWrapper');
+        const frame = previewWrapper?.querySelector('[data-preview-frame]');
+        const codeContent = document.getElementById('codeContent');
+        const versionBadge = document.getElementById('currentVersionBadge');
+        const tabPreview = document.getElementById('tabPreview');
+        const tabCode = document.getElementById('tabCode');
+        const btnCopyCode = document.getElementById('btnCopyCode');
+        const copyText = document.getElementById('copyText');
+        const copyIcon = document.getElementById('copyIcon');
+        const versionButtons = document.querySelectorAll('[data-version-button]');
+        const emptyState = previewWrapper?.querySelector('[data-empty-preview]');
+        const viewportButtons = document.querySelectorAll('[data-viewport]');
+        const viewportControls = document.getElementById('viewportControls');
+        const btnExpandPreview = document.getElementById('btnExpandPreview');
+        const expandIcon = document.getElementById('expandIcon');
+
+        // Récupération sécurisée du code initial depuis le DOM (évite l'injection |raw dans <script>)
+        let currentCode = codeContent ? codeContent.textContent : '';
+        let copyTimeout = null;
+
+        // Synchronisation état initial vide
+        if (!currentCode || currentCode.trim() === '' || currentCode === 'vide') {
+            frame?.classList.add('hidden');
+            emptyState?.classList.remove('hidden');
+        }
+
+        const updateFrame = (code) => {
+            if (!frame) return;
+            if (!code || code.trim() === '' || code === 'vide') {
+                frame.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+            } else {
+                frame.classList.remove('hidden');
+                if (emptyState) emptyState.classList.add('hidden');
+                frame.srcdoc = `
+                    <!doctype html>
+                    <html>
+                        <head>
+                            <meta charset="utf-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1">
+                            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
+                            <style>
+                                *, *::before, *::after { box-sizing: border-box; }
+                                iframe { display: none !important; }
+                                html {
+                                    height: 100%;
+                                    margin: 0;
+                                    padding: 0;
+                                }
+                                body {
+                                    margin: 0;
+                                    padding: 24px;
+                                    min-height: 100%;
+                                    box-sizing: border-box;
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    justify-content: center;
+                                    align-items: safe center;
+                                    justify-content: safe center;
+                                    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                                    background-color: transparent;
+                                }
+                            </style>
+                        </head>
+                        <body>${code}</body>
+                    </html>
+                `;
+            }
+        };
+
+        const updateActiveCode = (code, versionNumber) => {
+            currentCode = code;
+            if (codeContent) {
+                codeContent.textContent = code;
+            }
+            if (versionBadge) {
+                versionBadge.textContent = 'v' + versionNumber;
+            }
+            updateFrame(code);
+        };
+
+        versionButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                versionButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.removeAttribute('aria-current');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-current', 'true');
+                updateActiveCode(btn.dataset.code || '', btn.dataset.version || '');
+            });
+        });
+
+        // Contrôles de taille de l'écran (viewport)
+        viewportButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const vp = btn.dataset.viewport;
+                viewportButtons.forEach(b => {
+                    b.classList.remove('editorial-btn-primary');
+                    b.classList.add('editorial-btn-outline');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.remove('editorial-btn-outline');
+                btn.classList.add('editorial-btn-primary');
+                btn.setAttribute('aria-pressed', 'true');
+
+                if (previewContainer) {
+                    if (vp === '768px') {
+                        previewContainer.style.maxWidth = '768px';
+                        previewContainer.style.marginLeft = 'auto';
+                        previewContainer.style.marginRight = 'auto';
+                    } else if (vp === '375px') {
+                        previewContainer.style.maxWidth = '375px';
+                        previewContainer.style.marginLeft = 'auto';
+                        previewContainer.style.marginRight = 'auto';
+                    } else {
+                        previewContainer.style.maxWidth = '100%';
+                        previewContainer.style.marginLeft = '';
+                        previewContainer.style.marginRight = '';
+                    }
+                }
+            });
+        });
+
+        // Agrandir / réduire la hauteur de l'aperçu
+        if (btnExpandPreview && previewWrapper) {
+            btnExpandPreview.addEventListener('click', () => {
+                const isExpanded = previewWrapper.classList.toggle('is-expanded');
+                btnExpandPreview.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                if (expandIcon) {
+                    expandIcon.textContent = isExpanded ? '⤡' : '⤢';
+                }
+                btnExpandPreview.classList.toggle('editorial-btn-primary', isExpanded);
+                btnExpandPreview.classList.toggle('editorial-btn-outline', !isExpanded);
+                btnExpandPreview.title = isExpanded ? 'Réduire la hauteur de l\'aperçu' : 'Agrandir la hauteur de l\'aperçu';
+            });
+        }
+
+        // Bascule Aperçu / Code avec accessibilité sémantique
+        function setTab(isPreview) {
+            if (tabPreview) {
+                tabPreview.setAttribute('aria-selected', isPreview ? 'true' : 'false');
+                tabPreview.classList.toggle('editorial-btn-primary', isPreview);
+                tabPreview.classList.toggle('editorial-btn-outline', !isPreview);
+            }
+            if (tabCode) {
+                tabCode.setAttribute('aria-selected', isPreview ? 'false' : 'true');
+                tabCode.classList.toggle('editorial-btn-primary', !isPreview);
+                tabCode.classList.toggle('editorial-btn-outline', isPreview);
+            }
+            if (previewContainer) {
+                previewContainer.classList.toggle('hidden', !isPreview);
+            }
+            if (codeWrapper) {
+                codeWrapper.classList.toggle('hidden', isPreview);
+            }
+            if (viewportControls) {
+                viewportControls.style.display = isPreview ? '' : 'none';
+            }
+            if (btnExpandPreview) {
+                btnExpandPreview.style.display = isPreview ? '' : 'none';
+            }
+        }
+
+        if (tabPreview && tabCode) {
+            tabPreview.addEventListener('click', () => setTab(true));
+            tabCode.addEventListener('click', () => setTab(false));
+        }
+
+        // Copie dans le presse-papier avec annulation des timeouts concurrents et fallback
+        const copyToClipboard = async (text) => {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        };
+
+        if (btnCopyCode) {
+            btnCopyCode.addEventListener('click', async () => {
+                try {
+                    await copyToClipboard(currentCode);
+                    if (copyTimeout) clearTimeout(copyTimeout);
+                    if (copyText) copyText.textContent = 'Copié !';
+                    if (copyIcon) copyIcon.textContent = '✓';
+                    copyTimeout = setTimeout(() => {
+                        if (copyText) copyText.textContent = 'Copier le code';
+                        if (copyIcon) copyIcon.textContent = '📋';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Erreur lors de la copie', err);
+                    if (copyText) copyText.textContent = 'Erreur';
+                    copyTimeout = setTimeout(() => {
+                        if (copyText) copyText.textContent = 'Copier le code';
+                    }, 2000);
+                }
+            });
+        }
+    })();
+</script>

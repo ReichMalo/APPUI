@@ -1,33 +1,9 @@
 {# Éditeur HTML / CSS / JS avec support complet de la touche Tab et commutation d'onglets #}
-<div class="d-flex gap-2 mb-3" id="editorTabs" role="tablist">
+<div class="flex gap-2 mb-4" id="editorTabs" role="tablist">
     <button class="editor-tab-btn active" data-tab="tab-html" type="button">HTML</button>
     <button class="editor-tab-btn" data-tab="tab-css" type="button">CSS</button>
     <button class="editor-tab-btn" data-tab="tab-js" type="button">JS</button>
 </div>
-
-<style>
-    .code-textarea {
-        background-color: #ffffff !important;
-        color: var(--pixel-ink) !important;
-        border: 2px solid var(--pixel-border) !important;
-        border-radius: 2px !important;
-        font-family: 'JetBrains Mono', 'Courier New', monospace !important;
-        font-size: 0.9rem !important;
-        line-height: 1.5 !important;
-        tab-size: 4;
-    }
-    .code-textarea:focus {
-        border-color: var(--pixel-accent) !important;
-        box-shadow: 3px 3px 0px var(--pixel-accent) !important;
-        outline: none !important;
-    }
-    .code-pane {
-        display: none;
-    }
-    .code-pane.active {
-        display: block;
-    }
-</style>
 
 <div class="tab-content">
     <div class="code-pane active" id="tab-html">

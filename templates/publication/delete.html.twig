@@ -5,28 +5,28 @@
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="pt-5 pb-5 mb-5 d-flex align-items-center" style="min-height: calc(100vh - 200px);">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-7 col-lg-6">
-                    <div class="editorial-card p-4 p-md-5" style="border-color: rgba(239, 68, 68, 0.4);">
-                        <div class="editorial-tag mb-2" style="color: #ef4444;">ZONE DE DANGER</div>
+    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-200px)]">
+        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+            <div class="flex justify-center">
+                <div class="w-full max-w-xl">
+                    <div class="editorial-card p-6 md:p-10 !border-red-500/40">
+                        <div class="editorial-tag mb-3 !text-red-500 !border-red-500">ZONE DE DANGER</div>
 
-                        <h1 class="h3 mb-3" style="font-family: var(--font-display); color: var(--app-ink);">
+                        <h1 class="font-display text-2xl font-bold text-ink mb-3">
                             Supprimer le composant
                         </h1>
 
-                        <p class="small" style="color: var(--app-text-muted); line-height: 1.6;">
-                            Vous êtes sur le point de supprimer définitivement <strong style="color: var(--app-ink);">{{ component.name }}</strong>.
+                        <p class="text-sm text-muted leading-relaxed mb-6">
+                            Vous êtes sur le point de supprimer définitivement <strong class="text-ink">{{ component.name }}</strong>.
                             Cette action supprimera également toutes ses versions associées et ne pourra pas être annulée.
                         </p>
 
                         {{ form_start(deleteForm) }}
-                            <div class="d-flex justify-content-end align-items-center gap-2 pt-4 mt-3" style="border-top: 1px solid var(--app-border);">
+                            <div class="flex justify-end items-center gap-3 pt-4 border-t border-ink">
                                 <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication_detail', { slug: component.slug }) }}">
                                     Annuler
                                 </a>
-                                <button class="editorial-btn editorial-btn-accent" type="submit" style="background-color: #dc2626; border-color: #dc2626;">
+                                <button class="editorial-btn !bg-red-600 !border-red-600 !text-white hover:!bg-red-700" type="submit">
                                     Confirmer la suppression
                                 </button>
                             </div>

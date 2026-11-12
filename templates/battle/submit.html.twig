@@ -4,7 +4,6 @@
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
-    {% include 'componentsBattle/_battle_styles.html.twig' %}
 
     <main class="battle-main">
         {% include 'componentsBattle/_hero.html.twig' with {
@@ -17,24 +16,24 @@
         <div id="toast-container" class="pixel-toast-container"></div>
 
         <section class="py-5">
-            <div class="container">
+            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
 
                 {% if hasSubmitted is defined and hasSubmitted %}
                     {# Attente des autres participants #}
-                    <div class="pixel-card text-center py-5 px-4 mb-4 mx-auto" style="max-width:680px;">
-                        <div class="pixel-badge pixel-badge-cyan d-inline-block mb-3">DEPOT CONFIRME</div>
-                        <h2 class="pixel-title h4 mb-3">Composant depose</h2>
-                        <p class="mb-4" style="color:var(--pixel-text-dim);">
+                    <div class="pixel-card text-center py-12 px-6 mb-8 mx-auto max-w-2xl">
+                        <div class="pixel-badge inline-block mb-3">DÉPÔT CONFIRMÉ</div>
+                        <h2 class="pixel-title text-2xl font-bold mb-3">Composant déposé</h2>
+                        <p class="text-dim text-sm mb-4">
                             En attente que les autres joueurs terminent...
                         </p>
-                        <div class="d-inline-block pixel-badge pixel-badge-pink px-4 py-2 fs-6 mb-4" id="submitted-counter">
+                        <div class="inline-block pixel-badge !bg-accent !text-white !border-ink px-6 py-2 text-sm mb-6" id="submitted-counter">
                             {{ submittedCount }} / {{ totalCount }} joueurs ont soumis
                         </div>
 
                         <div class="mt-4">
-                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-inline">
+                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="inline">
                                 <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
-                                <button type="submit" class="pixel-btn pixel-btn-secondary px-4"
+                                <button type="submit" class="pixel-btn pixel-btn-outline px-6"
                                         onclick="return confirm('Quitter la battle ?')">
                                     Quitter la battle
                                 </button>
@@ -47,60 +46,59 @@
                     <form id="submit-code-form" action="{{ path('app_battle_submit', { code: battle.code }) }}" method="post">
                         <input type="hidden" name="_token" value="{{ csrf_token('battle_submit_' ~ battle.code) }}">
 
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-ink">
                             <div>
-                                <h2 class="pixel-title h5 mb-2">Votre code</h2>
-                                <div class="d-flex flex-wrap gap-2">
+                                <h2 class="pixel-title text-xl font-bold mb-1">Votre code</h2>
+                                <div class="flex flex-wrap gap-2">
                                     {% if battle.componentType %}
-                                        <span class="pixel-badge pixel-badge-cyan">Type: {{ battle.componentType }}</span>
-                                        <span class="pixel-badge pixel-badge-pink">Style: {{ battle.style }}</span>
-                                        <span class="pixel-badge pixel-badge-green">Contrainte: {{ battle.contrainte }}</span>
+                                        <span class="pixel-badge">Type: {{ battle.componentType }}</span>
+                                        <span class="pixel-badge !bg-accent !text-white !border-ink">Style: {{ battle.style }}</span>
+                                        <span class="pixel-badge !bg-emerald-100 !text-emerald-900 !border-ink">Contrainte: {{ battle.contrainte }}</span>
                                     {% else %}
-                                        <span style="color:var(--pixel-text-dim);">Ecrivez le HTML, le CSS et le JS de votre composant.</span>
+                                        <span class="text-dim text-sm">Écrivez le HTML, le CSS et le JS de votre composant.</span>
                                     {% endif %}
                                 </div>
                             </div>
                             <span id="countdown-badge" class="pixel-timer">Temps : ...</span>
                         </div>
 
-                        <div class="row g-4">
-                            <div class="col-lg-6">
-                                <div class="pixel-card h-100 p-3">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <div class="pixel-card h-full p-4">
                                     {% include 'componentsBattle/_code_editor.html.twig' %}
                                 </div>
                             </div>
 
-                            <div class="col-lg-6">
-                                <div class="pixel-card h-100 p-3 d-flex flex-column">
-                                    <div class="d-flex align-items-center justify-content-between mb-3">
-                                        <h3 class="h6 mb-0 fw-bold" style="font-family:'Unbounded',monospace; font-size:0.75rem; color:var(--pixel-ink);">
-                                            Apercu en direct
+                            <div>
+                                <div class="pixel-card h-full p-4 flex flex-col">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h3 class="font-display text-xs font-bold text-ink mb-0">
+                                            Aperçu en direct
                                         </h3>
-                                        <button type="button" id="btn-refresh" class="pixel-btn pixel-btn-secondary py-1 px-3" style="font-size:0.65rem;">
+                                        <button type="button" id="btn-refresh" class="pixel-btn pixel-btn-outline py-1 px-3 text-[11px]">
                                             Actualiser
                                         </button>
                                     </div>
-                                    <iframe id="preview-frame" class="border bg-white flex-grow-1 w-100 rounded-1"
-                                            style="min-height:380px; border-color:var(--pixel-border) !important;"
+                                    <iframe id="preview-frame" class="border-2 border-ink bg-white flex-grow w-full rounded-sm min-h-[380px]"
                                             sandbox="allow-scripts"
                                             title="Apercu en direct"></iframe>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
-                            <button type="button" class="pixel-btn pixel-btn-secondary px-4"
+                        <div class="flex flex-wrap justify-between items-center gap-4 mt-6">
+                            <button type="button" class="pixel-btn pixel-btn-outline px-6"
                                     onclick="if(confirm('Quitter la battle ?')) document.getElementById('leave-battle-form').submit();">
                                 Quitter la battle
                             </button>
 
-                            <button type="submit" class="pixel-btn pixel-btn-primary px-5 py-3">
-                                Deposer mon composant
+                            <button type="submit" class="pixel-btn pixel-btn-primary px-8 py-3">
+                                Déposer mon composant
                             </button>
                         </div>
                     </form>
 
-                    <form id="leave-battle-form" action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="d-none">
+                    <form id="leave-battle-form" action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="hidden d-none">
                         <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
                     </form>
                 {% endif %}

@@ -1,14 +1,13 @@
 {# params : submission { id, author, html } #}
-<div class="col-12 col-md-6 col-xl-4">
-    <div class="pixel-card h-100 d-flex flex-column submission-vote-card position-relative" id="card-submission-{{ submission.id }}">
+<div class="w-full">
+    <div class="pixel-card h-full flex flex-col submission-vote-card relative" id="card-submission-{{ submission.id }}">
         <div class="selected-vote-badge">
-            <span class="pixel-badge pixel-badge-pink shadow-sm">✓ CHOIX SÉLECTIONNÉ</span>
+            <span class="pixel-badge !bg-accent !text-white !border-ink shadow-sm">✓ CHOIX SÉLECTIONNÉ</span>
         </div>
         {% if submission.html == 'vide' or submission.html is empty %}
-            <div class="border-bottom d-flex flex-column align-items-center justify-content-center p-4 text-center"
-                 style="height:220px; background:var(--pixel-surface-alt); border-color:var(--pixel-border) !important;">
-                <span class="pixel-badge pixel-badge-pink mb-2">VIDE</span>
-                <small style="color:var(--pixel-text-dim); font-family:'JetBrains Mono', monospace;">Aucun code fourni</small>
+            <div class="h-[220px] bg-surface-alt border-b-2 border-ink flex flex-col items-center justify-center p-4 text-center">
+                <span class="pixel-badge !bg-accent !text-white mb-2">VIDE</span>
+                <small class="text-dim font-mono text-xs">Aucun code fourni</small>
             </div>
         {% else %}
             {% set safeSubmissionDoc %}
@@ -29,21 +28,21 @@
             </body>
             </html>
             {% endset %}
-            <iframe class="border-bottom bg-white w-100" style="height:220px; border-color:var(--pixel-border) !important;"
+            <iframe class="w-full h-[220px] bg-white border-b-2 border-ink"
                     sandbox="allow-scripts" title="Apercu du composant de {{ submission.author }}"
                     srcdoc="{{ safeSubmissionDoc|e('html_attr') }}"></iframe>
         {% endif %}
 
-        <div class="p-3 d-flex align-items-center justify-content-between mt-auto">
+        <div class="p-4 flex items-center justify-between mt-auto">
             <div>
-                <h3 class="h6 mb-0 fw-bold" style="font-family:'Unbounded',monospace; font-size:0.75rem; color:var(--pixel-ink);">
+                <h3 class="font-display text-sm font-extrabold text-ink mb-0">
                     {{ submission.author }}
                 </h3>
-                <small style="color:var(--pixel-text-dim); font-family:'JetBrains Mono', monospace;">Composant #{{ submission.id }}</small>
+                <small class="text-dim font-mono text-xs">Composant #{{ submission.id }}</small>
             </div>
             <div>
-                <input type="radio" class="btn-check vote-radio-input" name="vote" id="vote-{{ submission.id }}" value="{{ submission.id }}" required data-author="{{ submission.author }}">
-                <label class="pixel-btn pixel-btn-outline-primary py-2 px-3 vote-radio-label" for="vote-{{ submission.id }}">
+                <input type="radio" class="btn-check vote-radio-input sr-only" name="vote" id="vote-{{ submission.id }}" value="{{ submission.id }}" required data-author="{{ submission.author }}">
+                <label class="pixel-btn pixel-btn-outline py-2 px-3 vote-radio-label cursor-pointer" for="vote-{{ submission.id }}">
                     <span class="vote-label-text">Voter</span>
                 </label>
             </div>

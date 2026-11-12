@@ -5,28 +5,28 @@
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="pt-5 pb-5 mb-5 d-flex align-items-center" style="min-height: calc(100vh - 250px);">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-5 col-xl-4">
-                    <div class="text-center mb-4">
-                        <span class="editorial-tag mb-1">AUTHENTIFICATION</span>
-                        <h1 class="h3 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Connexion</h1>
-                        <p class="small" style="color: var(--app-text-muted);">Accédez à votre studio et à vos publications.</p>
+    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-250px)]">
+        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+            <div class="flex justify-center">
+                <div class="w-full max-w-md">
+                    <div class="text-center mb-6">
+                        <span class="editorial-tag mb-2">AUTHENTIFICATION</span>
+                        <h1 class="font-display text-2xl font-bold text-ink mb-2">Connexion</h1>
+                        <p class="text-sm text-muted">Accédez à votre studio et à vos publications.</p>
                     </div>
 
-                    <div class="editorial-card p-4">
+                    <div class="editorial-card p-6 md:p-8">
                         {% if error %}
-                            <div class="p-3 mb-3 small" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #dc2626; border-radius: var(--app-radius); font-family: var(--font-mono);" role="alert">
+                            <div class="p-3 mb-4 text-xs font-mono bg-red-500/10 border border-red-500/30 text-red-600 rounded" role="alert">
                                 Identifiants invalides. Veuillez réessayer.
                             </div>
                         {% endif %}
 
-                        <form method="post" action="{{ path('app_login') }}" class="editorial-form">
-                            <div class="mb-3">
+                        <form method="post" action="{{ path('app_login') }}" class="editorial-form space-y-4">
+                            <div>
                                 <label class="editorial-label" for="username">Adresse e-mail</label>
                                 <input
-                                    class="form-control editorial-input"
+                                    class="editorial-input"
                                     id="username"
                                     name="_username"
                                     type="email"
@@ -38,10 +38,10 @@
                                 >
                             </div>
 
-                            <div class="mb-4">
+                            <div>
                                 <label class="editorial-label" for="password">Mot de passe</label>
                                 <input
-                                    class="form-control editorial-input"
+                                    class="editorial-input"
                                     id="password"
                                     name="_password"
                                     type="password"
@@ -53,22 +53,22 @@
 
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-                            <button class="editorial-btn editorial-btn-primary w-100" type="submit">
+                            <button class="editorial-btn editorial-btn-primary w-full mt-2" type="submit">
                                 Se connecter
                             </button>
                         </form>
 
-                        <div class="pt-3 mt-4 text-center small" style="border-top: 1px solid var(--app-border); color: var(--app-text-muted);">
+                        <div class="pt-4 mt-6 text-center text-sm border-t border-ink text-muted">
                             Pas encore de compte ?
-                            <a href="{{ path('app_register') }}" class="fw-bold text-decoration-none" style="color: var(--app-accent);">
+                            <a href="{{ path('app_register') }}" class="font-bold text-accent hover:underline">
                                 Créer un profil
                             </a>
                         </div>
                     </div>
 
-                    <p class="text-center mt-4">
-                        <a class="editorial-mono small text-decoration-none" style="color: var(--app-text-dim);" href="{{ path('app_home') }}">
-                            Retour à l'accueil
+                    <p class="text-center mt-6">
+                        <a class="editorial-mono text-xs text-dim hover:text-ink" href="{{ path('app_home') }}">
+                            &larr; Retour à l'accueil
                         </a>
                     </p>
                 </div>

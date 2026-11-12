@@ -6,34 +6,34 @@
     {% include 'partial/_navbar.html.twig' %}
 
     <main>
-        <section class="editorial-hero py-5">
-            <div class="container">
-                <div class="row align-items-end justify-content-between g-4">
-                    <div class="col-lg-7">
+        <section class="editorial-hero py-12">
+            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end justify-between">
+                    <div class="lg:col-span-7">
                         <div class="editorial-tag mb-2">
                             <span>01. RÉPERTOIRE OFFICIEL</span>
                         </div>
-                        <h1 class="editorial-headline mb-3" style="font-size: clamp(2rem, 4vw, 3.2rem);">
+                        <h1 class="editorial-headline mb-3 text-3xl md:text-5xl">
                             Composants <span class="serif-highlight">purs</span>
                         </h1>
-                        <p class="editorial-lead mb-0" style="font-size: 1.05rem;">
+                        <p class="editorial-lead mb-0 text-base">
                             Éléments d'interface HTML, CSS et JavaScript purs, prêts à être inspectés, testés et réutilisés dans vos projets.
                         </p>
                     </div>
-                    <div class="col-lg-4">
-                        <form method="get" action="{{ path('app_componentPage') }}" class="d-flex flex-column gap-2" id="componentSearchForm">
+                    <div class="lg:col-span-5">
+                        <form method="get" action="{{ path('app_componentPage') }}" class="flex flex-col gap-2" id="componentSearchForm">
                             {% if currentType %}
                                 <input type="hidden" name="type" value="{{ currentType }}">
                             {% endif %}
-                            <span class="editorial-label">Recherche rapide</span>
-                            <div class="input-group">
-                                <span class="input-group-text editorial-mono" style="background: var(--app-surface); border-color: var(--app-border); color: var(--app-text-dim);">
+                            <label for="componentSearchInput" class="editorial-label">Recherche rapide</label>
+                            <div class="flex">
+                                <span class="inline-flex items-center px-4 bg-surface border-2 border-r-0 border-ink text-dim font-mono text-sm rounded-l">
                                     /
                                 </span>
                                 <input
                                     type="search"
                                     name="q"
-                                    class="form-control editorial-input"
+                                    class="editorial-input !rounded-l-none"
                                     id="componentSearchInput"
                                     value="{{ search|default('') }}"
                                     placeholder="Nom, tag ou auteur..."
@@ -47,14 +47,14 @@
             </div>
         </section>
 
-        <section class="py-5 mb-5 pb-5">
-            <div class="container">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3" style="border-bottom: 1px solid var(--app-border);">
+        <section class="py-12 mb-12">
+            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-ink">
                     <div>
-                        <h2 class="h4 mb-1" style="font-family: var(--font-display); color: var(--app-ink);">Tous les composants</h2>
-                        <span class="small" style="color: var(--app-text-muted);">Architecture modulaire sans dépendance externe.</span>
+                        <h2 class="font-display text-xl font-bold text-ink mb-1">Tous les composants</h2>
+                        <span class="text-sm text-muted">Architecture modulaire sans dépendance externe.</span>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="flex items-center gap-2">
                         <span class="editorial-badge">
                             {{ totalItems|default(components|length) }} ÉLÉMENT{{ (totalItems|default(components|length)) > 1 ? 'S' : '' }}
                         </span>
@@ -65,45 +65,43 @@
                 </div>
 
                 {# Filtre par enum ComponentType #}
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-                    <span class="editorial-label me-2">Filtrer par type :</span>
+                <div class="flex flex-wrap items-center gap-2 mb-8">
+                    <span class="editorial-label mr-2 mb-0">Filtrer par type :</span>
                     <a href="{{ path('app_componentPage') }}"
-                       class="editorial-badge text-decoration-none {{ not currentType ? 'border-dark fw-bold' : 'text-muted' }}"
-                       style="{{ not currentType ? 'background: var(--app-ink); color: var(--app-surface); border-color: var(--app-ink);' : 'background: var(--app-surface);' }}">
+                       class="editorial-badge transition-colors {{ not currentType ? 'bg-ink text-white border-ink font-bold' : 'bg-surface text-muted border-ink hover:text-ink' }}">
                         Tous
                     </a>
                     {% if types is defined %}
                         {% for typeCase in types %}
                             <a href="{{ path('app_componentPage', {'type': typeCase.value}) }}"
-                               class="editorial-badge text-decoration-none {{ currentType == typeCase.value ? 'border-dark fw-bold' : 'text-muted' }}"
-                               style="{{ currentType == typeCase.value ? 'background: var(--app-ink); color: var(--app-surface); border-color: var(--app-ink);' : 'background: var(--app-surface);' }}">
+                               class="editorial-badge transition-colors {{ currentType == typeCase.value ? 'bg-ink text-white border-ink font-bold' : 'bg-surface text-muted border-ink hover:text-ink' }}">
                                 {{ typeCase.value }}
                             </a>
                         {% endfor %}
                     {% endif %}
                 </div>
 
-                <div class="row g-4" id="componentsGrid">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="componentsGrid">
                     {% if components is defined and components|length > 0 %}
                         {% for component in components %}
                             {% include 'componentsApp/_card.html.twig' with { component: component } %}
                         {% endfor %}
-                        <div class="col-12" id="clientNoResultsMessage" style="display: none;">
-                            <div class="editorial-card p-5 text-center">
-                                <span class="editorial-mono text-muted mb-2 d-block">AUCUN RÉSULTAT</span>
-                                <h3 class="h4 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Aucun composant répertorié</h3>
-                                <p class="small text-muted mb-4">Créez le premier composant de la communauté.</p>
+                        <div class="col-span-full hidden" id="clientNoResultsMessage">
+                            <div class="editorial-card p-8 md:p-12 text-center">
+                                <span class="editorial-mono text-dim mb-2 block">AUCUN RÉSULTAT</span>
+                                <h3 class="font-display text-xl font-bold text-ink mb-2">Aucun composant répertorié</h3>
+                                <p class="text-sm text-muted mb-6">Créez le premier composant de la communauté.</p>
                                 <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
                                     + Publier un composant
                                 </a>
                             </div>
                         </div>
                     {% else %}
-                        <div class="col-12">
-                            <div class="editorial-card p-5 text-center">
-                                <span class="editorial-mono text-muted mb-2 d-block">AUCUN RÉSULTAT</span>
-                                <h3 class="h4 mb-2" style="font-family: var(--font-display); color: var(--app-ink);">Aucun composant répertorié</h3>
-                                <p class="small text-muted mb-4">Créez le premier composant de la communauté.</p>
+                        <div class="col-span-full">
+                            <div class="editorial-card p-8 md:p-12 text-center">
+                                <span class="editorial-mono text-dim mb-2 block">AUCUN RÉSULTAT</span>
+                                <h3 class="font-display text-xl font-bold text-ink mb-2">Aucun composant répertorié</h3>
+                                <p class="text-sm text-muted mb-6">Créez le premier composant de la communauté.</p>
                                 <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
                                     + Publier un composant
                                 </a>
@@ -112,7 +110,7 @@
                     {% endif %}
                 </div>
 
-                <div id="componentsPagination">
+                <div id="componentsPagination" class="mt-8">
                     {% if maxPages is defined and maxPages > 1 %}
                         {% include 'partial/_pagination.html.twig' with { currentPage: currentPage, maxPages: maxPages } %}
                     {% endif %}
@@ -144,7 +142,7 @@
                 });
 
                 if (noResults) {
-                    noResults.style.display = (visibleCount === 0 && cards.length > 0) ? '' : 'none';
+                    noResults.classList.toggle('hidden', !(visibleCount === 0 && cards.length > 0));
                 }
 
                 if (pagination) {
