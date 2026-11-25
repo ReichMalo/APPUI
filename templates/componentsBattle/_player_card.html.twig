@@ -1,40 +1,40 @@
 {# params : player { name, ready, host } #}
-<div class="w-full">
-    <div class="pixel-card h-full text-center p-6 sm:p-8 flex flex-col items-center justify-between relative overflow-hidden transition-all duration-150 hover:translate-y-[-2px]">
+<div class="w-full" data-player-card>
+    <div class="panel h-full text-center p-6 sm:p-8 flex flex-col items-center justify-between relative overflow-hidden transition-all duration-150 hover:translate-y-[-2px]">
         {# Pastille en direct #}
         <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5" title="En ligne">
             <span class="relative flex h-2.5 w-2.5">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span class="editorial-mono text-[10px] text-dim uppercase">Live</span>
+            <span class="font-mono text-[10px] text-muted uppercase">Live</span>
         </div>
 
-        {# Avatar néo-brutaliste agrandi #}
-        <div class="w-20 h-20 sm:w-24 sm:h-24 bg-surface-alt border-3 border-ink text-ink font-display text-2xl sm:text-3xl rounded-sm inline-flex items-center justify-center mb-4 mt-1 font-black shadow-[4px_4px_0px_#16343c]">
+        {# Avatar néo-brutaliste #}
+        <div data-player-initial class="w-20 h-20 sm:w-24 sm:h-24 bg-paper border-2 border-ink text-ink font-display text-2xl sm:text-3xl inline-flex items-center justify-center mb-4 mt-1 font-black shadow-solid-sm">
             {{ player.name|first|upper }}
         </div>
 
-        {# Nom du joueur agrandi et lisible #}
+        {# Nom du joueur #}
         <div class="w-full mb-4">
-            <h3 class="font-display text-base sm:text-lg font-black text-ink mb-1 truncate px-2" title="{{ player.name }}">
+            <h3 data-player-name class="font-display text-base sm:text-lg font-bold text-ink mb-1 truncate px-2" title="{{ player.name }}">
                 {{ player.name }}
             </h3>
-            <span class="editorial-mono text-xs text-dim block">CHALLENGER</span>
+            <span class="font-mono text-xs text-muted block uppercase">CHALLENGER</span>
         </div>
 
         {# Statut du participant #}
-        <div class="mt-auto">
+        <div class="mt-auto" data-player-status>
             {% if player.host %}
-                <span class="pixel-badge !bg-accent !text-white !border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider shadow-sm">
+                <span class="editorial-badge editorial-badge-accent px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
                     👑 Hôte
                 </span>
             {% elseif player.ready %}
-                <span class="pixel-badge !bg-emerald-100 !text-emerald-900 !border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
+                <span class="editorial-badge editorial-badge-success px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
                     ✓ Prêt
                 </span>
             {% else %}
-                <span class="pixel-badge px-3 py-1.5 text-xs opacity-75">
+                <span class="editorial-badge px-3 py-1.5 text-xs opacity-75">
                     ⏳ En attente
                 </span>
             {% endif %}

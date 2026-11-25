@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "thermo-nuclear-code-quality-review": {
+      "source": "guhans6/agent-workbench",
+      "commit": "46b2e9493d75c07ea357cf5ac24ec104afb55500",
+      "sourceType": "github",
+      "skillPath": "shared/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "computedHash": "dafc8f7877b828d65eb45e0682eac392db7b5f00033522fa2859c31d0375d559"
+    }
+  }
+}

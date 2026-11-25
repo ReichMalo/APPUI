@@ -1,66 +1,31 @@
-<footer class="editorial-footer">
-    <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-        <div class="editorial-footer__giant-wordmark">
-            APPUI COMPOSANTS &amp; BATTLES
+<footer class="footer">
+    <div class="shell footer__inner">
+        <div class="footer__brand">
+            <a class="brand !text-white inline-flex items-center gap-2.5" href="{{ path('app_home') }}" aria-label="PythonUI Accueil">
+                <img src="{{ asset('logo.png') }}" alt="Logo PythonUI" class="brand__logo" width="32" height="32">
+                <span>PythonUI</span>
+            </a>
+            <h2>Des interfaces qui se mesurent au code.</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-start pt-2">
-            <div class="lg:col-span-5">
-                <p class="editorial-footer__desc">
-                    Plateforme de composants web HTML, CSS et JavaScript purs. Partagez vos créations, explorez le catalogue communautaire et participez à des concours de code en direct.
-                </p>
-            </div>
-
-            <div class="col-span-1 md:col-span-1 lg:col-span-2 lg:col-start-7">
-                <div class="editorial-footer__heading">01. Explorer</div>
-                <ul class="editorial-footer__list">
-                    <li><a href="{{ path('app_componentPage') }}" class="editorial-footer__link">Catalogue</a></li>
-                    <li><a href="{{ path('app_battle_lobby') }}" class="editorial-footer__link">Lobby Battle</a></li>
-                    <li><a href="{{ path('app_home') }}#fonctionnement" class="editorial-footer__link">Fonctionnement</a></li>
-                    <li><a href="{{ path('app_publication') }}" class="editorial-footer__link">Publications</a></li>
-                    <li><a href="{{ path('app_cgu') }}" class="editorial-footer__link">Conditions Générales (CGU)</a></li>
-                </ul>
-            </div>
-
-            <div class="col-span-1 md:col-span-1 lg:col-span-2">
-                <div class="editorial-footer__heading">02. Battles</div>
-                <ul class="editorial-footer__list">
-                    <li><a href="{{ path('app_battle_lobby') }}" class="editorial-footer__link">Parties en cours</a></li>
-                    <li><a href="{{ path('app_battle_lobby') }}" class="editorial-footer__link">Créer un salon</a></li>
-                    <li><a href="{{ path('app_home') }}#battle" class="editorial-footer__link">Règles des battles</a></li>
-                </ul>
-            </div>
-
-            <div class="col-span-1 md:col-span-2 lg:col-span-3">
-                <div class="editorial-footer__heading">03. Télémétrie</div>
-                <div class="editorial-footer__telemetry">
-                    <div class="telemetry-row">
-                        <span class="telemetry-label">Stack</span>
-                        <span class="telemetry-val">PHP 8.5</span>
-                    </div>
-                    <div class="telemetry-row">
-                        <span class="telemetry-label">Framework</span>
-                        <span class="telemetry-val">Symfony 8.1</span>
-                    </div>
-                    <div class="telemetry-row">
-                        <span class="telemetry-label">Serveur</span>
-                        <span class="telemetry-val">FrankenPHP</span>
-                    </div>
-                    <div class="telemetry-row">
-                        <span class="telemetry-label">Diffusion</span>
-                        <span class="telemetry-val">Mercure SSE</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="editorial-footer__bottom flex flex-wrap items-center justify-between gap-3">
-            <div class="editorial-mono">
-                &copy; {{ 'now'|date('Y') }} APPUI Tous droits réservés.
+        <div class="footer__links">
+            <div>
+                <span>Explorer</span>
+                <a href="{{ path('app_componentPage') }}">Composants</a>
+                <a href="{{ path('app_battle_lobby') }}">Battles</a>
+                <a href="{{ path('app_publication') }}">Studio</a>
             </div>
             <div>
-                <a href="#" class="editorial-footer__scrolltop">Haut de page</a>
+                <span>PythonUI</span>
+                <a href="{{ path('app_home') }}">À propos</a>
+                <a href="{{ path('app_cgu') }}">Conditions (CGU)</a>
+                <a href="{{ path('app_battle_lobby') }}">Règles de l'arène</a>
             </div>
+        </div>
+
+        <div class="footer__bottom">
+            <span>&copy; {{ 'now'|date('Y') }} PythonUI</span>
+            <span>HTML &middot; CSS &middot; JS &middot; Symfony 8.1</span>
         </div>
     </div>
 </footer>

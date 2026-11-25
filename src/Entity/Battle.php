@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\BattleStatus;
 use App\Repository\BattleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -10,6 +11,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: BattleRepository::class)]
 class Battle
 {
+    public const SUBMIT_DURATION_SECONDS = 900;
+    public const VOTING_DURATION_SECONDS = 120;
+    public const ACTIVE_TIMEOUT_SECONDS  = 1800;
+    public const WAITING_TIMEOUT_SECONDS = 7200;
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -84,9 +89,14 @@ class Battle
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function getStatusEnum(): BattleStatus
     {
-        $this->status = $status;
+        return BattleStatus::tryFrom((string) $this->status) ?? BattleStatus::WAITING;
+    }
+
+    public function setStatus(BattleStatus|string $status): static
+    {
+        $this->status = $status instanceof BattleStatus ? $status->value : $status;
 
         return $this;
     }
@@ -235,5 +245,61 @@ class Battle
     public function isFull(): bool
     {
         return $this->participants->count() >= $this->maxPlayers;
+    }
+
+    public function isExpired(\DateTimeImmutable $now = new \DateTimeImmutable()): bool
+    {
+        if ($this->startedAt !== null) {
+            return ($now->getTimestamp() - $this->startedAt->getTimestamp()) > self::ACTIVE_TIMEOUT_SECONDS;
+        }
+
+        return $this->createdAt !== null
+            && ($now->getTimestamp() - $this->createdAt->getTimestamp()) > self::WAITING_TIMEOUT_SECONDS;
+    }
+
+    public function getSubmitSecondsLeft(\DateTimeImmutable $now = new \DateTimeImmutable()): int
+    {
+        if ($this->startedAt === null) {
+            return self::SUBMIT_DURATION_SECONDS;
+        }
+
+        $elapsed = $now->getTimestamp() - $this->startedAt->getTimestamp();
+
+        return max(0, self::SUBMIT_DURATION_SECONDS - $elapsed);
+    }
+
+    public function getVotingSecondsLeft(\DateTimeImmutable $now = new \DateTimeImmutable()): int
+    {
+        if ($this->votingStartedAt === null) {
+            return self::VOTING_DURATION_SECONDS;
+        }
+
+        $elapsed = $now->getTimestamp() - $this->votingStartedAt->getTimestamp();
+
+        return max(0, self::VOTING_DURATION_SECONDS - $elapsed);
+    }
+
+    public function countSubmittedParticipants(): int
+    {
+        $count = 0;
+        foreach ($this->participants as $participant) {
+            if ($participant->getSubmittedAt() !== null) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    public function countVotedParticipants(): int
+    {
+        $count = 0;
+        foreach ($this->participants as $participant) {
+            if ($participant->hasVoted()) {
+                $count++;
+            }
+        }
+
+        return $count;
     }
 }

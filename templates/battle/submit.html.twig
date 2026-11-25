@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Depot du composant - UI Battle{% endblock %}
+{% block title %}Dépôt du composant — Battle — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
     <main class="battle-main">
         {% include 'componentsBattle/_hero.html.twig' with {
-            title: 'Depot du composant',
+            title: 'Dépôt du composant',
             subtitle: 'Battle ' ~ battle.code ~ ' : codez votre composant avant la fin du temps imparti.',
             current: 3
         } %}
@@ -15,8 +15,8 @@
         {# Conteneur de notifications temps réel (départ joueur / solo) #}
         <div id="toast-container" class="pixel-toast-container"></div>
 
-        <section class="py-5">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+        <section class="page shell">
+            <div>
 
                 {% if hasSubmitted is defined and hasSubmitted %}
                     {# Attente des autres participants #}
@@ -109,61 +109,25 @@
 
     {% include 'componentsBattle/_footer.html.twig' %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
+    <script type="module">
+        window.PythonUIBattle?.initCountdown({
+            initialSeconds: {{ secondsLeft ?? 900 }},
+            badgeIds: ['countdown-badge'],
+            urgentThreshold: 60,
+            onExpire() {
+                document.getElementById('submit-code-form')?.submit();
+            },
+        });
 
-            // Notification Toast helper
-            function showToast(message, isSolo = false) {
-                const container = document.getElementById('toast-container');
-                if (!container) return;
-                const toast = document.createElement('div');
-                toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
-                toast.textContent = message;
-                container.appendChild(toast);
-                setTimeout(() => {
-                    toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(10px)';
-                    setTimeout(() => toast.remove(), 500);
-                }, 5000);
-            }
+        const htmlArea     = document.getElementById('code-html');
+        const cssArea      = document.getElementById('code-css');
+        const jsArea       = document.getElementById('code-js');
+        const previewFrame = document.getElementById('preview-frame');
+        const refreshBtn   = document.getElementById('btn-refresh');
+        const storageKey   = 'battle_code_{{ battle.code }}';
 
-            // Countdown 15 min
-            const countdownBadge = document.getElementById('countdown-badge');
-            let secondsLeft = {{ secondsLeft ?? 900 }};
-
-            function updateCountdown() {
-                if (!countdownBadge) return;
-                const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
-                const s = (secondsLeft % 60).toString().padStart(2, '0');
-                countdownBadge.textContent = 'Temps : ' + m + ':' + s;
-
-                if (secondsLeft <= 60) {
-                    countdownBadge.classList.add('urgent');
-                }
-
-                if (secondsLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    countdownBadge.textContent = 'Temps : 00:00 (Fini)';
-                    const form = document.getElementById('submit-code-form');
-                    if (form) { form.submit(); }
-                }
-                secondsLeft--;
-            }
-
-            const countdownInterval = setInterval(updateCountdown, 1000);
-            updateCountdown();
-
-            // Preview & autosave
-            const htmlArea     = document.getElementById('code-html');
-            const cssArea      = document.getElementById('code-css');
-            const jsArea       = document.getElementById('code-js');
-            const previewFrame = document.getElementById('preview-frame');
-            const refreshBtn   = document.getElementById('btn-refresh');
-            const storageKey   = 'battle_code_{{ battle.code }}';
-
-            function buildSrcDoc(html, css, js) {
-                return `<!DOCTYPE html>
+        function buildSrcDoc(html, css, js) {
+            return `<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
@@ -185,89 +149,59 @@
     <\/script>
 </body>
 </html>`;
-            }
+        }
 
-            function updatePreview() {
-                if (!previewFrame) return;
-                const html = htmlArea ? htmlArea.value : '';
-                const css  = cssArea  ? cssArea.value  : '';
-                const js   = jsArea   ? jsArea.value   : '';
-                previewFrame.srcdoc = buildSrcDoc(html, css, js);
+        function updatePreview() {
+            if (!previewFrame) return;
+            const html = htmlArea ? htmlArea.value : '';
+            const css  = cssArea  ? cssArea.value  : '';
+            const js   = jsArea   ? jsArea.value   : '';
+            previewFrame.srcdoc = buildSrcDoc(html, css, js);
 
-                // Sauvegarde automatique transparente dans le localStorage
-                try {
-                    localStorage.setItem(storageKey, JSON.stringify({ html, css, js }));
-                } catch(e) {}
-            }
-
-            let previewTimer = null;
-            function onCodeChange() {
-                clearTimeout(previewTimer);
-                previewTimer = setTimeout(updatePreview, 200);
-            }
-
-            if (htmlArea) htmlArea.addEventListener('input', onCodeChange);
-            if (cssArea)  cssArea.addEventListener('input', onCodeChange);
-            if (jsArea)   jsArea.addEventListener('input', onCodeChange);
-
-            if (refreshBtn) {
-                refreshBtn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    updatePreview();
-                });
-            }
-
-            // Restauration automatique
             try {
-                const saved = localStorage.getItem(storageKey);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (htmlArea && parsed.html) htmlArea.value = parsed.html;
-                    if (cssArea  && parsed.css)  cssArea.value  = parsed.css;
-                    if (jsArea   && parsed.js)   jsArea.value   = parsed.js;
-                } else if (htmlArea && !htmlArea.value) {
-                    htmlArea.value = '<button class="my-btn">Mon super bouton</button>';
-                    if (cssArea) cssArea.value = '.my-btn {\n    padding: 0.8rem 1.8rem;\n    font-size: 1rem;\n    font-weight: 600;\n    color: #fff;\n    background: linear-gradient(135deg, #ff0055, #00f0ff);\n    border: none;\n    border-radius: 4px;\n    cursor: pointer;\n}';
-                }
-            } catch (e) {}
+                localStorage.setItem(storageKey, JSON.stringify({ html, css, js }));
+            } catch {}
+        }
 
+        let previewTimer = null;
+        function onCodeChange() {
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(updatePreview, 200);
+        }
+
+        htmlArea?.addEventListener('input', onCodeChange);
+        cssArea?.addEventListener('input', onCodeChange);
+        jsArea?.addEventListener('input', onCodeChange);
+
+        refreshBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
             updatePreview();
+        });
 
-            // Mercure SSE
-            const topic  = 'battle_{{ battle.code }}';
-            const hubUrl = new URL('/.well-known/mercure', window.location.origin);
-            hubUrl.searchParams.append('topic', topic);
+        try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (htmlArea && parsed.html) htmlArea.value = parsed.html;
+                if (cssArea  && parsed.css)  cssArea.value  = parsed.css;
+                if (jsArea   && parsed.js)   jsArea.value   = parsed.js;
+            } else if (htmlArea && !htmlArea.value) {
+                htmlArea.value = '<button class="my-btn">Mon super bouton</button>';
+                if (cssArea) cssArea.value = '.my-btn {\n    padding: 0.8rem 1.8rem;\n    font-size: 1rem;\n    font-weight: 600;\n    color: #fff;\n    background: linear-gradient(135deg, #ff0055, #00f0ff);\n    border: none;\n    border-radius: 4px;\n    cursor: pointer;\n}';
+            }
+        } catch {}
 
-            const eventSource = new EventSource(hubUrl);
-            eventSource.onmessage = function (event) {
-                try {
-                    const data = JSON.parse(event.data);
+        updatePreview();
 
-                    if (data.type === 'step_changed' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
+        window.PythonUIBattle?.subscribeMercure('{{ battle.code }}', {
+            onMessage(data) {
+                if (data.type === 'player_submitted') {
+                    const counter = document.getElementById('submitted-counter');
+                    if (counter) {
+                        counter.textContent = `${data.submittedCount} / ${data.totalCount} joueurs ont soumis`;
                     }
-
-                    if (data.type === 'player_submitted') {
-                        const counter = document.getElementById('submitted-counter');
-                        if (counter) {
-                            counter.textContent = data.submittedCount + ' / ' + data.totalCount + ' joueurs ont soumis';
-                        }
-                    }
-
-                    if (data.type === 'player_left') {
-                        showToast('Le joueur ' + data.player + ' a quitte la battle.');
-                        if (data.isSolo) {
-                            showToast('Vous etes desormais seul dans la battle (Mode Solo).', true);
-                        }
-                    }
-
-                    if (data.type === 'battle_stopped' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                    }
-                } catch (err) {
-                    console.error('Erreur SSE Mercure submit :', err);
                 }
-            };
+            },
         });
     </script>
 {% endblock %}

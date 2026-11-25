@@ -1,76 +1,70 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription — APPUI Studio{% endblock %}
+{% block title %}Inscription — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-250px)]">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-            <div class="flex justify-center">
-                <div class="w-full max-w-md">
-                    <div class="text-center mb-6">
-                        <span class="editorial-tag mb-2">NOUVEAU PROFIL</span>
-                        <h1 class="font-display text-2xl font-bold text-ink mb-2">Créer un compte</h1>
-                        <p class="text-sm text-muted">Rejoignez les artisans du code frontend sur AppUI.</p>
+    <main class="page shell min-h-[calc(100vh-280px)] flex items-center justify-center py-12">
+        <div class="w-full max-w-md">
+            <div class="panel p-8 sm:p-10">
+                <div class="mb-6 pb-4 border-b border-ink">
+                    <p class="eyebrow mb-1">Nouveau profil</p>
+                    <h1 class="text-3xl font-bold text-ink mb-1">Créer un compte</h1>
+                    <p class="text-sm text-muted mb-0">Rejoignez la communauté de créateurs frontend sur PythonUI.</p>
+                </div>
+
+                {{ form_start(registrationForm) }}
+                    <div class="field">
+                        {{ form_label(registrationForm.username, 'Nom d\'utilisateur') }}
+                        {{ form_widget(registrationForm.username, {'attr': {'placeholder': 'Ex: SarahDev'}}) }}
+                        {{ form_errors(registrationForm.username) }}
                     </div>
 
-                    <div class="editorial-card p-6 md:p-8">
-                        <div class="editorial-form">
-                            {{ form_start(registrationForm, {'attr': {'class': 'space-y-4'}}) }}
-                                <div>
-                                    {{ form_label(registrationForm.username, null, {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(registrationForm.username, {'attr': {'class': 'editorial-input'}}) }}
-                                    {{ form_errors(registrationForm.username) }}
-                                </div>
-
-                                <div>
-                                    {{ form_label(registrationForm.email, null, {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(registrationForm.email, {'attr': {'class': 'editorial-input'}}) }}
-                                    {{ form_errors(registrationForm.email) }}
-                                </div>
-
-                                <div>
-                                    {{ form_label(registrationForm.plainPassword.first, null, {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(registrationForm.plainPassword.first, {'attr': {'class': 'editorial-input'}}) }}
-                                    {{ form_errors(registrationForm.plainPassword.first) }}
-                                </div>
-
-                                <div>
-                                    {{ form_label(registrationForm.plainPassword.second, null, {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'editorial-input'}}) }}
-                                    {{ form_errors(registrationForm.plainPassword.second) }}
-                                </div>
-
-                                <div class="flex items-center gap-2 pt-2">
-                                    {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'w-4 h-4 rounded border-2 border-ink accent-accent'}}) }}
-                                    <label class="text-xs text-muted" for="{{ registrationForm.agreeTerms.vars.id }}">
-                                        J'accepte les <a href="{{ path('app_cgu') }}" target="_blank" class="text-accent font-semibold hover:underline">Conditions Générales d'Utilisation (CGU)</a>
-                                    </label>
-                                    {{ form_errors(registrationForm.agreeTerms) }}
-                                </div>
-
-                                <button class="editorial-btn editorial-btn-primary w-full mt-4" type="submit">
-                                    Créer mon compte
-                                </button>
-                            {{ form_end(registrationForm) }}
-                        </div>
-
-                        <div class="pt-4 mt-6 text-center text-sm border-t border-ink text-muted">
-                            Déjà inscrit ?
-                            <a href="{{ path('app_login') }}" class="font-bold text-accent hover:underline">
-                                Se connecter
-                            </a>
-                        </div>
+                    <div class="field">
+                        {{ form_label(registrationForm.email, 'Adresse e-mail') }}
+                        {{ form_widget(registrationForm.email, {'attr': {'placeholder': 'nom@domaine.com'}}) }}
+                        {{ form_errors(registrationForm.email) }}
                     </div>
 
-                    <p class="text-center mt-6">
-                        <a class="editorial-mono text-xs text-dim hover:text-ink" href="{{ path('app_home') }}">
-                            &larr; Retour à l'accueil
-                        </a>
-                    </p>
+                    <div class="field">
+                        {{ form_label(registrationForm.plainPassword.first, 'Mot de passe') }}
+                        {{ form_widget(registrationForm.plainPassword.first, {'attr': {'placeholder': '8 caractères minimum'}}) }}
+                        {{ form_errors(registrationForm.plainPassword.first) }}
+                    </div>
+
+                    <div class="field">
+                        {{ form_label(registrationForm.plainPassword.second, 'Confirmez le mot de passe') }}
+                        {{ form_widget(registrationForm.plainPassword.second, {'attr': {'placeholder': 'Répétez votre mot de passe'}}) }}
+                        {{ form_errors(registrationForm.plainPassword.second) }}
+                    </div>
+
+                    <div class="flex items-start gap-3 pt-2 mb-6">
+                        {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'w-4 h-4 mt-0.5 rounded-none border border-ink accent-acid'}}) }}
+                        <label class="text-xs text-muted leading-tight" for="{{ registrationForm.agreeTerms.vars.id }}">
+                            J'accepte sans réserve les <a href="{{ path('app_cgu') }}" target="_blank" class="text-ink font-semibold hover:text-acid underline">Conditions Générales d'Utilisation (CGU)</a>
+                        </label>
+                        {{ form_errors(registrationForm.agreeTerms) }}
+                    </div>
+
+                    <button class="btn btn--primary w-full" type="submit">
+                        Créer mon compte
+                    </button>
+                {{ form_end(registrationForm) }}
+
+                <div class="pt-6 mt-6 text-center text-xs border-t border-ink text-muted">
+                    Déjà inscrit ?
+                    <a href="{{ path('app_login') }}" class="font-bold text-ink hover:text-acid underline underline-offset-2 ml-1">
+                        Se connecter
+                    </a>
                 </div>
             </div>
+
+            <p class="text-center mt-6">
+                <a class="font-mono text-xs text-muted hover:text-ink transition-colors" href="{{ path('app_home') }}">
+                    &larr; Retour à l'accueil
+                </a>
+            </p>
         </div>
     </main>
 

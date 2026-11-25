@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Résultats - UI Battle{% endblock %}
+{% block title %}Résultats — Battle — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
@@ -12,8 +12,8 @@
             current: 5
         } %}
 
-        <section class="py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+        <section class="page shell">
+            <div>
                 {% if isSolo is defined and isSolo %}
                     {# Joueur solo : aucun podium ni classement #}
                     <div class="pixel-card text-center py-12 px-6 mb-12 mx-auto max-w-2xl">

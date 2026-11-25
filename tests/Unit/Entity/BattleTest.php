@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Entity;
 use App\Entity\Battle;
 use App\Entity\BattleParticipant;
 use App\Entity\User;
+use App\Enum\BattleStatus;
 use PHPUnit\Framework\TestCase;
 
 class BattleTest extends TestCase
@@ -76,5 +77,35 @@ class BattleTest extends TestCase
         $this->assertSame('Cyberpunk', $battle->getStyle());
         $this->assertSame('Sans JS', $battle->getContrainte());
         $this->assertSame($now, $battle->getCreatedAt());
+    }
+
+    public function testStatusEnumAndRouteMapping(): void
+    {
+        $battle = new Battle();
+        $this->assertSame(BattleStatus::WAITING, $battle->getStatusEnum());
+        $this->assertSame('app_battle_room', $battle->getStatusEnum()->route());
+
+        $battle->setStatus(BattleStatus::SUBMIT);
+        $this->assertSame('submit', $battle->getStatus());
+        $this->assertSame(BattleStatus::SUBMIT, $battle->getStatusEnum());
+        $this->assertSame('app_battle_submit', $battle->getStatusEnum()->route());
+    }
+
+    public function testExpirationAndRemainingTimers(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-18 12:00:00');
+        $battle = (new Battle())->setCreatedAt($now->modify('-1 hour'));
+
+        $this->assertFalse($battle->isExpired($now));
+
+        $battle->setCreatedAt($now->modify('-3 hours'));
+        $this->assertTrue($battle->isExpired($now));
+
+        $battle->setStartedAt($now->modify('-10 minutes'));
+        $this->assertFalse($battle->isExpired($now));
+        $this->assertSame(300, $battle->getSubmitSecondsLeft($now));
+
+        $battle->setVotingStartedAt($now->modify('-50 seconds'));
+        $this->assertSame(70, $battle->getVotingSecondsLeft($now));
     }
 }

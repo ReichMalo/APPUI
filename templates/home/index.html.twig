@@ -1,224 +1,71 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}APPUI — Composants web & battles en direct{% endblock %}
+{% block title %}PythonUI — Le terrain de jeu des interfaces{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
     <main>
-        <section class="editorial-hero">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="flex items-center">
-                    <div class="max-w-4xl">
-                        <h1 class="editorial-headline">
-                            Composants web &amp;<br>battles en direct.
-                        </h1>
+        {# Hero Section avec sculpture 3D Torus interactive #}
+        <section class="hero shell">
+            <div class="hero__copy">
+                <p class="eyebrow">UI battles &amp; open components</p>
+                <h1>
+                    Le terrain de jeu
+                    <span>des interfaces.</span>
+                </h1>
+                <p>Publiez vos composants HTML/CSS et mesurez votre code à celui de la communauté.</p>
+                <div class="button-row">
+                    <a href="{{ path('app_battle_lobby') }}" class="btn btn--primary">
+                        Rejoindre une battle
+                    </a>
+                    <a href="{{ path('app_componentPage') }}" class="btn btn--secondary">
+                        Explorer
+                    </a>
+                </div>
+            </div>
 
-                        <p class="editorial-lead">
-                            Explorez, partagez et intégrez des composants HTML, CSS et JavaScript purs. Affrontez la communauté dans des concours de code chronométrés en temps réel.
-                        </p>
+            <div class="torus-stage" aria-label="Sculpture 3D interactive en direct">
+                <div class="torus-stage__canvas" id="torusCanvas"></div>
+            </div>
 
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a href="{{ path('app_componentPage') }}" class="editorial-btn editorial-btn-primary">
-                                Explorer les composants
-                            </a>
-                            <a href="{{ path('app_battle_lobby') }}" class="editorial-btn editorial-btn-accent">
-                                Rejoindre une battle
-                            </a>
-                            <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-outline">
+            <div class="hero__index" aria-hidden="true">01—04</div>
+        </section>
+
+        {# Feed / Sélection Récente #}
+        <section class="section shell" id="components">
+            <header class="section-heading">
+                <div>
+                    <p class="eyebrow">Sélection récente</p>
+                    <h2>Le feed, sans bruit.</h2>
+                </div>
+                <a href="{{ path('app_componentPage') }}" class="text-link">
+                    Tout voir <span aria-hidden="true">↗</span>
+                </a>
+            </header>
+
+            <div class="component-grid">
+                {% if components is defined and components|length > 0 %}
+                    {% for component in components|slice(0, 6) %}
+                        {% include 'componentsApp/_card.html.twig' with { component: component } %}
+                    {% endfor %}
+                {% else %}
+                    <div class="col-span-full">
+                        <div class="panel text-center py-12">
+                            <p class="eyebrow mb-2">Catalogue vide</p>
+                            <h3 class="font-bold text-xl mb-3">Aucun composant public pour le moment</h3>
+                            <p class="text-muted text-sm max-w-md mx-auto mb-6">
+                                Soyez le premier à publier une création ou lancez un duel dans l'arène.
+                            </p>
+                            <a href="{{ path('app_publication_create') }}" class="btn btn--primary">
                                 Publier un composant
                             </a>
                         </div>
                     </div>
-                </div>
+                {% endif %}
             </div>
         </section>
 
-        <section class="py-12" id="catalogue">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12 py-4">
-                <div class="flex flex-wrap items-end justify-between gap-3 mb-8 pb-3 border-b-2 border-ink">
-                    <div>
-                        <span class="editorial-section-tag">01. COMPOSANTS</span>
-                        <h2 class="editorial-section-title mb-1">
-                            Derniers composants
-                        </h2>
-                        <p class="editorial-section-desc mb-0">
-                            Composants récents partagés par la communauté.
-                        </p>
-                    </div>
-                    <a href="{{ path('app_componentPage') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm">
-                        Tout le catalogue ({{ components|length }})
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {% if components is defined and components|length > 0 %}
-                        {% for component in components %}
-                            {% include 'componentsApp/_card.html.twig' with { component: component } %}
-                        {% endfor %}
-                    {% else %}
-                        <div class="col-span-full">
-                            <div class="editorial-card p-8 md:p-12 text-center">
-                                <span class="editorial-mono text-dim mb-2 block">CATALOGUE VIDE</span>
-                                <h3 class="font-display text-xl md:text-2xl font-bold text-ink mb-3">Aucun composant public pour le moment</h3>
-                                <p class="editorial-section-desc mx-auto mb-6">
-                                    Soyez le premier à publier une création ou lancez un duel dans l'arène.
-                                </p>
-                                <div>
-                                    <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
-                                        Publier un composant
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-        </section>
-
-        <section class="py-12 bg-surface-subtle border-y-2 border-ink" id="battle">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-5">
-                        <span class="editorial-section-tag">02. BATTLES EN DIRECT</span>
-                        <h2 class="editorial-section-title">
-                            Défiez vos pairs en direct.
-                        </h2>
-                        <p class="editorial-lead mb-6 text-base">
-                            Participez à des concours de code en temps réel : un thème aléatoire, 15 minutes pour coder, puis un vote anonyme pour désigner le vainqueur.
-                        </p>
-
-                        <div class="flex flex-col gap-4 mb-6">
-                            <div class="flex items-start gap-3">
-                                <span class="editorial-badge editorial-badge-accent">01</span>
-                                <div>
-                                    <strong class="block font-display text-sm text-ink">Thème aléatoire</strong>
-                                    <span class="text-sm text-muted">Type de composant, style graphique et contrainte imposée tirés au sort.</span>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span class="editorial-badge editorial-badge-accent">02</span>
-                                <div>
-                                    <strong class="block font-display text-sm text-ink">15 minutes pour coder</strong>
-                                    <span class="text-sm text-muted">Éditeur intégré avec aperçu en temps réel sans quitter la page.</span>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span class="editorial-badge editorial-badge-accent">03</span>
-                                <div>
-                                    <strong class="block font-display text-sm text-ink">Vote anonyme</strong>
-                                    <span class="text-sm text-muted">Évaluation neutre par les participants et enregistrement du résultat.</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <a href="{{ path('app_battle_lobby') }}" class="editorial-btn editorial-btn-primary">
-                                Participer à une battle
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-7">
-                        <div class="editorial-card p-6 md:p-8">
-                            <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-ink">
-                                <div class="flex items-center gap-2">
-                                    <span class="nav-live-dot"></span>
-                                    <span class="editorial-mono text-xs font-bold text-ink">
-                                        SALLE BATTLE
-                                    </span>
-                                </div>
-                                <span class="editorial-badge border-accent text-accent">
-                                    CHRONO 15:00
-                                </span>
-                            </div>
-
-                            {# Roulette preview #}
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-                                <div>
-                                    <div class="p-3 text-center bg-surface-subtle border-2 border-ink rounded-sm">
-                                        <span class="editorial-mono text-uppercase text-dim text-[10px]">COMPOSANT</span>
-                                        <div class="font-display font-bold text-sm text-ink mt-1">Card Prix</div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="p-3 text-center bg-surface-subtle border-2 border-ink rounded-sm">
-                                        <span class="editorial-mono text-uppercase text-dim text-[10px]">STYLE</span>
-                                        <div class="font-display font-bold text-sm text-accent mt-1">Brutalisme</div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="p-3 text-center bg-surface-subtle border-2 border-ink rounded-sm">
-                                        <span class="editorial-mono text-uppercase text-dim text-[10px]">CONTRAINTE</span>
-                                        <div class="font-display font-bold text-sm text-ink mt-1">Zero JS</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="p-4 mb-6 bg-ink border-2 border-ink rounded-sm font-mono text-xs text-canvas">
-                                <code>&gt; Roulette lancée / Thème verrouillé.<br>&gt; Diffusion en temps réel aux participants.<br>&gt; 15 minutes restantes...</code>
-                            </div>
-
-                            <div class="flex items-center justify-between pt-2">
-                                <span class="editorial-mono text-xs text-dim">
-                                    SALONS DISPONIBLES
-                                </span>
-                                <a href="{{ path('app_battle_lobby') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm">
-                                    Créer un salon
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {# ------------------------------------------------------------------ #}
-        {# SECTION 03: COMMENT ÇA MARCHE                                     #}
-        {# ------------------------------------------------------------------ #}
-        <section class="py-12 mb-12" id="fonctionnement">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12 py-4">
-                <div class="mb-8 pb-3 border-b-2 border-ink">
-                    <span class="editorial-section-tag">03. FONCTIONNEMENT</span>
-                    <h2 class="editorial-section-title">
-                        Comment fonctionne AppUI ?
-                    </h2>
-                    <p class="editorial-section-desc">
-                        Une plateforme ouverte pour explorer, concevoir et partager du code frontend.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                        <div class="editorial-card p-6 h-full">
-                            <span class="editorial-mono font-bold text-accent text-lg mb-3 block">01/</span>
-                            <h3 class="font-display font-extrabold text-ink text-base mb-2">Explorer le catalogue</h3>
-                            <p class="text-sm text-muted leading-relaxed mb-0">
-                                Découvrez des composants HTML, CSS et JavaScript purs avec prévisualisation isolée et code source inspectable.
-                            </p>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="editorial-card p-6 h-full">
-                            <span class="editorial-mono font-bold text-accent text-lg mb-3 block">02/</span>
-                            <h3 class="font-display font-extrabold text-ink text-base mb-2">Publier vos créations</h3>
-                            <p class="text-sm text-muted leading-relaxed mb-0">
-                                Partagez vos propres composants avec gestion des versions, notes de mise à jour et statut public ou privé.
-                            </p>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="editorial-card p-6 h-full">
-                            <span class="editorial-mono font-bold text-accent text-lg mb-3 block">03/</span>
-                            <h3 class="font-display font-extrabold text-ink text-base mb-2">Participer aux battles</h3>
-                            <p class="text-sm text-muted leading-relaxed mb-0">
-                                Rejoignez une arène multijoueur synchronisée et concevez une interface originale sous la contrainte du chronomètre.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
 
     {% include 'partial/_footer.html.twig' %}

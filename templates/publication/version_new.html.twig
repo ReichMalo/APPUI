@@ -1,84 +1,95 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Ajouter une version — {{ component.name }} — APPUI Studio{% endblock %}
+{% block title %}Ajouter une version — {{ component.name }} — Studio — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-            <div class="flex justify-center">
-                <div class="w-full max-w-3xl">
-                    <div class="mb-6">
-                        <a class="editorial-btn editorial-btn-outline editorial-btn-sm mb-4" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
-                            &larr; Retour au composant
-                        </a>
+    <main class="page shell">
+        <section class="page-title page-title--studio mb-8">
+            <div>
+                <p class="eyebrow">Studio / Versioning</p>
+                <h1>Ajouter une version.</h1>
+                <p>Déployez une nouvelle itération de <strong>{{ component.name }}</strong> avec son code source et son changelog.</p>
+            </div>
+            <a class="btn btn--secondary" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                &larr; Retour au composant
+            </a>
+        </section>
 
-                        <div class="editorial-tag block mb-2">VERSIONING</div>
-                        <h1 class="editorial-headline text-3xl font-extrabold text-ink mb-2">
-                            Ajouter une version
-                        </h1>
-
-                        <p class="text-sm text-muted">
-                            Déployez une nouvelle itération de votre composant avec son code source et son changelog.
-                        </p>
-                    </div>
-
-                    <div class="editorial-card p-6 md:p-10">
-                        <div class="editorial-form">
-                            {{ form_start(versionForm, {'attr': {'class': 'space-y-4'}}) }}
-                                <div>
-                                    {{ form_label(versionForm.version, 'Numéro de version', {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(versionForm.version, {'attr': {
-                                        'class': 'editorial-input editorial-mono',
-                                        'placeholder': suggestedVersion|default(latestVersion ? '1.1.0' : '1.0.0')
-                                    }}) }}
-                                    <div class="text-xs text-dim mt-1.5">
-                                        Format sémantique obligatoire (ex: 1.0.0, 1.1.0, 2.0.1){% if latestVersion %} — Dernière version : <strong class="text-ink">v{{ latestVersion.version }}</strong>{% endif %}.
-                                    </div>
-                                    {{ form_errors(versionForm.version) }}
-                                </div>
-
-                                <div>
-                                    <div class="flex justify-between items-center mb-1">
-                                        {{ form_label(versionForm.code, 'Code source du composant', {'label_attr': {'class': 'editorial-label mb-0'}}) }}
-                                        {% if latestVersion and latestVersion.code %}
-                                            <button type="button" class="text-xs text-accent hover:underline cursor-pointer" id="btnPrefillCode">
-                                                &darr; Charger le code précédent
-                                            </button>
-                                            <template id="previousCodeTemplate">{{ latestVersion.code }}</template>
-                                        {% endif %}
-                                    </div>
-                                    {{ form_widget(versionForm.code, {'attr': {
-                                        'class': 'editorial-input editorial-mono font-mono text-xs',
-                                        'rows': 12,
-                                        'placeholder': latestVersion and latestVersion.code ? latestVersion.code : '<div>...</div>\n<style>...</style>'
-                                    }}) }}
-                                    {{ form_errors(versionForm.code) }}
-                                </div>
-
-                                <div>
-                                    {{ form_label(versionForm.changelog, 'Notes de version (changelog)', {'label_attr': {'class': 'editorial-label'}}) }}
-                                    {{ form_widget(versionForm.changelog, {'attr': {
-                                        'class': 'editorial-input',
-                                        'rows': 3,
-                                        'placeholder': latestVersion and latestVersion.changelog ? 'Précédent : ' ~ latestVersion.changelog : 'Améliorations, correctifs ou nouvelles options...'
-                                    }}) }}
-                                    {{ form_errors(versionForm.changelog) }}
-                                </div>
-
-                                <div class="flex justify-end items-center gap-3 pt-4 border-t border-ink">
-                                    <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
-                                        Annuler
-                                    </a>
-                                    <button class="editorial-btn editorial-btn-primary" type="submit">
-                                        Publier la version
-                                    </button>
-                                </div>
-                            {{ form_end(versionForm) }}
-                        </div>
+        {# Messages Flash #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="mb-6">
+                    <div class="panel p-4 flex items-center justify-between !border-acid" role="alert">
+                        <span class="font-bold text-ink">{{ message }}</span>
+                        <button type="button" class="text-ink hover:text-acid font-bold cursor-pointer" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
                     </div>
                 </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="max-w-4xl mx-auto mb-16">
+            <div class="panel p-6 sm:p-10">
+                {{ form_start(versionForm) }}
+                    <div class="mb-8 pb-4 border-b border-ink flex justify-between items-center">
+                        <div>
+                            <span class="eyebrow mb-1">Nouvelle itération</span>
+                            <h2 class="text-2xl font-bold text-ink mb-0">Code &amp; Notes de version</h2>
+                        </div>
+                        {% if latestVersion %}
+                            <span class="editorial-badge">ACTUELLE : v{{ latestVersion.version }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="field">
+                        {{ form_label(versionForm.version, 'Numéro de version') }}
+                        {{ form_widget(versionForm.version, {'attr': {
+                            'class': 'font-mono',
+                            'placeholder': suggestedVersion|default(latestVersion ? '1.1.0' : '1.0.0')
+                        }}) }}
+                        <span class="text-xs text-muted font-normal">
+                            Format sémantique obligatoire (ex : 1.0.0, 1.1.0, 2.0.1){% if latestVersion %} — Dernière version : <strong class="text-ink">v{{ latestVersion.version }}</strong>{% endif %}.
+                        </span>
+                        {{ form_errors(versionForm.version) }}
+                    </div>
+
+                    <div class="field">
+                        <div class="flex justify-between items-center">
+                            {{ form_label(versionForm.code, 'Code source du composant (HTML / CSS / JS)') }}
+                            {% if latestVersion and latestVersion.code %}
+                                <button type="button" class="text-xs font-mono font-bold text-acid hover:underline cursor-pointer bg-transparent border-0 p-0" id="btnPrefillCode">
+                                    &darr; Charger le code précédent
+                                </button>
+                                <template id="previousCodeTemplate">{{ latestVersion.code }}</template>
+                            {% endif %}
+                        </div>
+                        {{ form_widget(versionForm.code, {'attr': {
+                            'class': 'font-mono text-xs',
+                            'rows': 12,
+                            'placeholder': latestVersion and latestVersion.code ? latestVersion.code : '<div>...</div>\n<style>...</style>'
+                        }}) }}
+                        {{ form_errors(versionForm.code) }}
+                    </div>
+
+                    <div class="field">
+                        {{ form_label(versionForm.changelog, 'Notes de version (Changelog)') }}
+                        {{ form_widget(versionForm.changelog, {'attr': {
+                            'rows': 3,
+                            'placeholder': latestVersion and latestVersion.changelog ? 'Précédent : ' ~ latestVersion.changelog : 'Améliorations, correctifs ou nouvelles options...'
+                        }}) }}
+                        {{ form_errors(versionForm.changelog) }}
+                    </div>
+
+                    <div class="flex justify-end items-center gap-4 pt-6 mt-8 border-t border-ink">
+                        <a class="btn btn--secondary" href="{{ path('app_publication_detail', {slug: component.slug}) }}">
+                            Annuler
+                        </a>
+                        <button class="btn btn--primary" type="submit">
+                            Publier la version
+                        </button>
+                    </div>
+                {{ form_end(versionForm) }}
             </div>
         </div>
     </main>

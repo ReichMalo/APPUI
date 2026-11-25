@@ -1,67 +1,94 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Publications — APPUI Studio{% endblock %}
+{% block title %}Mes créations — Studio — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main>
-        <section class="editorial-hero py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end justify-between">
-                    <div class="lg:col-span-8">
-                        <div class="editorial-tag mb-2">
-                            <span>03. ESPACE AUTEUR</span>
-                        </div>
-                        <h1 class="editorial-headline mb-3 text-3xl md:text-5xl">
-                            Mes <span class="serif-highlight">créations</span>
-                        </h1>
-                        <p class="editorial-lead mb-0 text-base">
-                            Gérez vos composants publiés, éditez le code source et administrez vos versions en ligne.
-                        </p>
-                    </div>
-                    <div class="lg:col-span-4 lg:text-right">
-                        <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-accent">
-                            + Nouvelle publication
-                        </a>
-                    </div>
-                </div>
+    <main class="page shell">
+        <section class="page-title page-title--studio">
+            <div>
+                <p class="eyebrow">Studio / Vos créations</p>
+                <h1>Mes publications.</h1>
+                <p>Gérez vos composants publiés, éditez le code source et administrez vos versions en ligne.</p>
             </div>
+            <a href="{{ path('app_publication_create') }}" class="btn btn--primary">
+                + Nouvelle publication
+            </a>
         </section>
 
-        <section class="py-12 mb-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-ink">
+        {# Messages Flash #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="pt-6">
+                    <div class="panel p-4 flex items-center justify-between !border-acid" role="alert">
+                        <span class="font-bold text-ink">{{ message }}</span>
+                        <button type="button" class="text-ink hover:text-acid font-bold cursor-pointer" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <section class="studio-grid">
+            <aside class="profile-panel">
+                <div class="profile">
+                    <div class="avatar">{{ app.user.username|slice(0, 1)|upper }}</div>
                     <div>
-                        <h2 class="font-display text-xl font-bold text-ink mb-1">Vos créations</h2>
-                        <span class="text-sm text-muted">Composants dont vous êtes le propriétaire.</span>
+                        <strong>{{ app.user.username }}</strong>
+                        <span>{{ app.user.email }}</span>
+                    </div>
+                </div>
+
+                <dl class="stats">
+                    <div>
+                        <dt>Composants</dt>
+                        <dd>{{ totalItems|default(components|length) }}</dd>
+                    </div>
+                    <div>
+                        <dt>Statut</dt>
+                        <dd>{{ 'ROLE_ADMIN' in app.user.roles ? 'Admin' : 'Créateur' }}</dd>
+                    </div>
+                </dl>
+
+                <nav class="side-nav">
+                    <a href="{{ path('app_profile') }}">Vue d’ensemble</a>
+                    <a href="{{ path('app_publication') }}" class="side-nav__active">Mes composants</a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_admin') }}">Administration</a>
+                    {% endif %}
+                </nav>
+            </aside>
+
+            <div class="studio-main space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-ink">
+                    <div>
+                        <p class="eyebrow mb-1">Catalogue personnel</p>
+                        <h2 class="text-2xl font-bold text-ink mb-0">Tous vos composants</h2>
                     </div>
                     <span class="editorial-badge">
                         {{ totalItems|default(components|length) }} PUBLICATION{{ (totalItems|default(components|length)) > 1 ? 'S' : '' }}
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {% if components is defined and components|length > 0 %}
+                {% if components is defined and components|length > 0 %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {% for component in components %}
                             {% include 'componentsApp/_card.html.twig' with { component: component } %}
                         {% endfor %}
-                    {% else %}
-                        <div class="col-span-full">
-                            <div class="editorial-card p-8 md:p-12 text-center">
-                                <span class="editorial-mono text-dim mb-2 block">AUCUNE PUBLICATION</span>
-                                <h3 class="font-display text-xl font-bold text-ink mb-2">Vous n'avez pas encore publié de composant</h3>
-                                <p class="text-sm text-muted mb-6">Créez votre premier composant HTML/CSS/JS et partagez-le.</p>
-                                <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
-                                    + Créer un composant
-                                </a>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
+                    </div>
+                {% else %}
+                    <div class="panel p-10 text-center">
+                        <span class="font-mono text-xs text-muted mb-2 block tracking-wider uppercase">AUCUNE PUBLICATION</span>
+                        <h3 class="text-2xl font-bold text-ink mb-2">Vous n'avez pas encore publié de composant</h3>
+                        <p class="text-sm text-muted mb-6 max-w-md mx-auto">Créez votre premier composant HTML/CSS/JS et partagez-le avec l'ensemble de la communauté PythonUI.</p>
+                        <a href="{{ path('app_publication_create') }}" class="btn btn--primary">
+                            + Créer mon premier composant
+                        </a>
+                    </div>
+                {% endif %}
 
                 {% if maxPages is defined and maxPages > 1 %}
-                    <div class="mt-8">
+                    <div class="pt-6">
                         {% include 'partial/_pagination.html.twig' with { currentPage: currentPage, maxPages: maxPages } %}
                     </div>
                 {% endif %}

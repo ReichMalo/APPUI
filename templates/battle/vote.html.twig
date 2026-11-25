@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Vote - UI Battle{% endblock %}
+{% block title %}Phase de vote — Battle — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
@@ -15,8 +15,8 @@
         {# Conteneur de toasts #}
         <div id="toast-container" class="pixel-toast-container"></div>
 
-        <section class="py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
+        <section class="page shell">
+            <div>
 
                 {% if hasVoted is defined and hasVoted %}
                     {# Attente des autres votes #}
@@ -108,148 +108,79 @@
 
     {% include 'componentsBattle/_footer.html.twig' %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
+    <script type="module">
+        const radioInputs = document.querySelectorAll('.vote-radio-input');
+        const alertBox = document.getElementById('vote-selection-alert');
+        const votedPlayerSpan = document.getElementById('voted-player-name');
+        const submitVoteBtn = document.getElementById('btn-submit-vote');
+        const voteForm = document.getElementById('vote-form');
 
-            function showToast(message, isSolo = false) {
-                const container = document.getElementById('toast-container');
-                if (!container) return;
-                const toast = document.createElement('div');
-                toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
-                toast.textContent = message;
-                container.appendChild(toast);
+        radioInputs.forEach((radio) => {
+            radio.addEventListener('change', () => {
+                document.querySelectorAll('.submission-vote-card').forEach((card) => {
+                    card.classList.remove('is-selected');
+                    const labelText = card.querySelector('.vote-label-text');
+                    if (labelText) labelText.textContent = 'Voter';
+                });
+
+                if (radio.checked) {
+                    const parentCard = radio.closest('.submission-vote-card');
+                    if (parentCard) {
+                        parentCard.classList.add('is-selected');
+                        const labelText = parentCard.querySelector('.vote-label-text');
+                        if (labelText) labelText.textContent = '✓ Sélectionné';
+                    }
+
+                    if (alertBox && votedPlayerSpan) {
+                        votedPlayerSpan.textContent = radio.dataset.author || 'ce participant';
+                        alertBox.classList.remove('hidden', 'd-none');
+                    }
+
+                    if (submitVoteBtn) {
+                        submitVoteBtn.disabled = false;
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.submission-vote-card').forEach((card) => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('iframe') || e.target.closest('button') || e.target.closest('a')) return;
+                const radio = card.querySelector('.vote-radio-input');
+                if (radio && !radio.checked) {
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        });
+
+        voteForm?.addEventListener('submit', () => {
+            if (submitVoteBtn) {
+                submitVoteBtn.disabled = true;
+                submitVoteBtn.textContent = 'Enregistrement du vote...';
+            }
+        });
+
+        window.PythonUIBattle?.initCountdown({
+            initialSeconds: {{ secondsLeft ?? 120 }},
+            badgeIds: ['countdown-badge', 'countdown-badge-waiting'],
+            urgentThreshold: 30,
+            onExpire() {
                 setTimeout(() => {
-                    toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(10px)';
-                    setTimeout(() => toast.remove(), 500);
-                }, 5000);
-            }
+                    window.location.href = '{{ path('app_battle_results', { code: battle.code }) }}';
+                }, 1000);
+            },
+        });
 
-            // Gestion de la sélection interactive du vote
-            const radioInputs = document.querySelectorAll('.vote-radio-input');
-            const alertBox = document.getElementById('vote-selection-alert');
-            const votedPlayerSpan = document.getElementById('voted-player-name');
-            const submitVoteBtn = document.getElementById('btn-submit-vote');
-            const voteForm = document.getElementById('vote-form');
-
-            radioInputs.forEach(radio => {
-                radio.addEventListener('change', () => {
-                    document.querySelectorAll('.submission-vote-card').forEach(card => {
-                        card.classList.remove('is-selected');
-                        const labelText = card.querySelector('.vote-label-text');
-                        if (labelText) labelText.textContent = 'Voter';
-                    });
-
-                    if (radio.checked) {
-                        const parentCard = radio.closest('.submission-vote-card');
-                        if (parentCard) {
-                            parentCard.classList.add('is-selected');
-                            const labelText = parentCard.querySelector('.vote-label-text');
-                            if (labelText) labelText.textContent = '✓ Sélectionné';
-                        }
-
-                        if (alertBox && votedPlayerSpan) {
-                            votedPlayerSpan.textContent = radio.dataset.author || 'ce participant';
-                            alertBox.classList.remove('hidden');
-                            alertBox.classList.remove('d-none');
-                        }
-
-                        if (submitVoteBtn) {
-                            submitVoteBtn.disabled = false;
-                        }
+        window.PythonUIBattle?.subscribeMercure('{{ battle.code }}', {
+            onMessage(data) {
+                if (data.type === 'player_voted') {
+                    const counter = document.getElementById('voted-counter');
+                    if (counter) {
+                        counter.textContent = `${data.votedCount} / ${data.totalCount} joueurs ont voté`;
                     }
-                });
-            });
-
-            // Clic direct sur la carte pour sélectionner le vote
-            document.querySelectorAll('.submission-vote-card').forEach(card => {
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('iframe') || e.target.closest('button') || e.target.closest('a')) return;
-                    const radio = card.querySelector('.vote-radio-input');
-                    if (radio && !radio.checked) {
-                        radio.checked = true;
-                        radio.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                });
-            });
-
-            // Éviter double soumission et indiquer l'enregistrement du vote
-            voteForm?.addEventListener('submit', () => {
-                if (submitVoteBtn) {
-                    submitVoteBtn.disabled = true;
-                    submitVoteBtn.textContent = 'Enregistrement du vote...';
                 }
-            });
-
-            // Countdown 2 min
-            let secondsLeft = {{ secondsLeft ?? 120 }};
-
-            function updateCountdown() {
-                const badges = [
-                    document.getElementById('countdown-badge'),
-                    document.getElementById('countdown-badge-waiting')
-                ].filter(Boolean);
-
-                if (badges.length === 0) return;
-
-                const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
-                const s = (secondsLeft % 60).toString().padStart(2, '0');
-                badges.forEach(b => {
-                    b.textContent = 'Temps : ' + m + ':' + s;
-                    if (secondsLeft <= 30) {
-                        b.classList.add('urgent');
-                    }
-                });
-
-                if (secondsLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    badges.forEach(b => { b.textContent = 'Temps : 00:00 (Fini)'; });
-                    setTimeout(() => {
-                        window.location.href = '{{ path('app_battle_results', { code: battle.code }) }}';
-                    }, 1000);
-                }
-                secondsLeft--;
-            }
-
-            const countdownInterval = setInterval(updateCountdown, 1000);
-            updateCountdown();
-
-            // Mercure
-            const topic  = 'battle_{{ battle.code }}';
-            const hubUrl = new URL('/.well-known/mercure', window.location.origin);
-            hubUrl.searchParams.append('topic', topic);
-
-            const eventSource = new EventSource(hubUrl);
-            eventSource.onmessage = function (event) {
-                try {
-                    const data = JSON.parse(event.data);
-
-                    if (data.type === 'step_changed' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                    }
-
-                    if (data.type === 'player_voted') {
-                        const counter = document.getElementById('voted-counter');
-                        if (counter) {
-                            counter.textContent = data.votedCount + ' / ' + data.totalCount + ' joueurs ont voté';
-                        }
-                    }
-
-                    if (data.type === 'player_left') {
-                        showToast('Le joueur ' + data.player + ' a quitté la battle.');
-                        if (data.isSolo) {
-                            showToast('Vous êtes désormais seul dans la battle (Mode Solo).', true);
-                        }
-                    }
-
-                    if (data.type === 'battle_stopped' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                    }
-                } catch (err) {
-                    console.error('Erreur SSE Mercure vote :', err);
-                }
-            };
+            },
         });
     </script>
 {% endblock %}

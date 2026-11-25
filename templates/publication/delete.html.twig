@@ -1,38 +1,34 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Supprimer {{ component.name }} — APPUI Studio{% endblock %}
+{% block title %}Supprimer {{ component.name }} — Studio — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-200px)]">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-            <div class="flex justify-center">
-                <div class="w-full max-w-xl">
-                    <div class="editorial-card p-6 md:p-10 !border-red-500/40">
-                        <div class="editorial-tag mb-3 !text-red-500 !border-red-500">ZONE DE DANGER</div>
+    <main class="page shell min-h-[calc(100vh-280px)] flex items-center justify-center py-12">
+        <div class="w-full max-w-xl">
+            <div class="panel p-8 sm:p-10 !border-danger">
+                <p class="eyebrow !text-danger mb-2">Zone de danger</p>
 
-                        <h1 class="font-display text-2xl font-bold text-ink mb-3">
-                            Supprimer le composant
-                        </h1>
+                <h1 class="text-3xl font-bold text-ink mb-3">
+                    Supprimer le composant
+                </h1>
 
-                        <p class="text-sm text-muted leading-relaxed mb-6">
-                            Vous êtes sur le point de supprimer définitivement <strong class="text-ink">{{ component.name }}</strong>.
-                            Cette action supprimera également toutes ses versions associées et ne pourra pas être annulée.
-                        </p>
+                <p class="text-sm text-muted leading-relaxed mb-6">
+                    Vous êtes sur le point de supprimer définitivement <strong class="text-ink">{{ component.name }}</strong>.
+                    Cette action supprimera également toutes ses versions associées et ne pourra pas être annulée.
+                </p>
 
-                        {{ form_start(deleteForm) }}
-                            <div class="flex justify-end items-center gap-3 pt-4 border-t border-ink">
-                                <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication_detail', { slug: component.slug }) }}">
-                                    Annuler
-                                </a>
-                                <button class="editorial-btn !bg-red-600 !border-red-600 !text-white hover:!bg-red-700" type="submit">
-                                    Confirmer la suppression
-                                </button>
-                            </div>
-                        {{ form_end(deleteForm) }}
+                {{ form_start(deleteForm) }}
+                    <div class="flex justify-end items-center gap-4 pt-6 border-t border-ink">
+                        <a class="btn btn--secondary" href="{{ path('app_publication_detail', { slug: component.slug }) }}">
+                            Annuler
+                        </a>
+                        <button class="btn btn--danger" type="submit">
+                            Confirmer la suppression
+                        </button>
                     </div>
-                </div>
+                {{ form_end(deleteForm) }}
             </div>
         </div>
     </main>

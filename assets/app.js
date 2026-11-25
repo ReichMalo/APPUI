@@ -1,26 +1,11 @@
 import './styles/app.css';
+import { initTorusScene, initBackgroundScene } from './scripts/three-scenes.js';
+import './scripts/battle-client.js';
 
 /**
- * Gestionnaire interactif de la barre de navigation (burger mobile + dropdown profil)
+ * Gestionnaire interactif de la barre de navigation
  */
 function initNavbar() {
-    const burgerBtn = document.getElementById('navbarBurgerBtn');
-    const mobileMenu = document.getElementById('navbarMenuMobile');
-    const iconOpen = document.getElementById('navbarIconOpen');
-    const iconClose = document.getElementById('navbarIconClose');
-
-    if (burgerBtn && mobileMenu && !burgerBtn.dataset.bound) {
-        burgerBtn.dataset.bound = 'true';
-        burgerBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const willOpen = mobileMenu.classList.contains('hidden');
-            mobileMenu.classList.toggle('hidden', !willOpen);
-            burgerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            if (iconOpen) iconOpen.classList.toggle('hidden', willOpen);
-            if (iconClose) iconClose.classList.toggle('hidden', !willOpen);
-        });
-    }
-
     const userBtn = document.getElementById('userMenuBtnDesktop');
     const userDropdown = document.getElementById('userDropdownDesktop');
     const userContainer = document.getElementById('userMenuContainerDesktop');
@@ -42,7 +27,6 @@ function initNavbar() {
         });
     }
 
-    // Gestion de la touche Échap pour fermer les menus (accessible à tous, connectés ou non)
     if (!document.body.dataset.navbarKeydownBound) {
         document.body.dataset.navbarKeydownBound = 'true';
         document.addEventListener('keydown', (e) => {
@@ -54,22 +38,26 @@ function initNavbar() {
                         userBtn.focus();
                     }
                 }
-                if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                    mobileMenu.classList.add('hidden');
-                    if (burgerBtn) {
-                        burgerBtn.setAttribute('aria-expanded', 'false');
-                        burgerBtn.focus();
-                    }
-                    if (iconOpen) iconOpen.classList.remove('hidden');
-                    if (iconClose) iconClose.classList.add('hidden');
-                }
             }
         });
     }
 }
 
+function initVisualScenes() {
+    if (document.getElementById('bgScene')) {
+        initBackgroundScene('bgScene');
+    }
+    if (document.getElementById('torusCanvas')) {
+        initTorusScene('torusCanvas');
+    }
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNavbar);
+    document.addEventListener('DOMContentLoaded', () => {
+        initNavbar();
+        initVisualScenes();
+    });
 } else {
     initNavbar();
+    initVisualScenes();
 }

@@ -1,0 +1,193 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Salle {{ battle.code }} — Battles — PythonUI{% endblock %}
+
+{% block body %}
+    {% include 'partial/_navbar.html.twig' %}
+
+    <main>
+        {% include 'componentsBattle/_hero.html.twig' with {
+            title: 'Salle ' ~ battle.code,
+            subtitle: 'En attente des participants : partagez le code ' ~ battle.code ~ ' pour inviter des adversaires.',
+            current: 1
+        } %}
+
+        <div id="toast-container" class="pixel-toast-container"></div>
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="shell pt-6">
+                    <div class="panel p-4 flex items-center justify-between !border-acid" role="alert">
+                        <span class="font-bold text-ink">{{ message }}</span>
+                        <button type="button" class="text-ink hover:text-acid font-bold cursor-pointer" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <section class="page shell battle-layout">
+            <div>
+                <div class="list-heading">
+                    <div>
+                        <p class="eyebrow">Salle d'attente</p>
+                        <h2>Participants</h2>
+                    </div>
+                    <span id="players-count-badge" class="live-pill">
+                        <span class="live-dot"></span>
+                        {{ players|length }} / {{ battle.maxPlayers }} joueurs
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" id="players-list">
+                    {% for player in players %}
+                        {% include 'componentsBattle/_player_card.html.twig' %}
+                    {% endfor %}
+                </div>
+
+                <template id="player-card-template">
+                    {% include 'componentsBattle/_player_card.html.twig' with {
+                        player: { name: 'A', ready: true, host: false }
+                    } %}
+                </template>
+            </div>
+
+            <aside class="battle-aside">
+                <p class="eyebrow">Code d'invitation</p>
+                <h2 class="font-mono tracking-widest text-acid">{{ battle.code }}</h2>
+                <p class="text-xs text-muted mb-6">
+                    Transmettez ce code à vos adversaires pour qu'ils rejoignent cette arène.
+                </p>
+
+                {% if isHost is defined and isHost %}
+                    <form action="{{ path('app_battle_start_theme', { code: battle.code }) }}" method="post" class="m-0 mb-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('battle_start_theme_' ~ battle.code) }}">
+                        <button type="submit" class="btn btn--primary w-full py-3">
+                            Lancer la battle
+                        </button>
+                    </form>
+
+                    <form action="{{ path('app_battle_stop', { code: battle.code }) }}" method="post" class="m-0 mb-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('battle_stop_' ~ battle.code) }}">
+                        <button type="submit" class="btn btn--danger w-full"
+                                onclick="return confirm('Arrêter définitivement la battle pour tout le monde ?')">
+                            Arrêter la battle
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="panel text-center p-3 mb-3 font-mono text-xs text-muted">
+                        En attente du lancement par l'hôte...
+                    </div>
+                {% endif %}
+
+                <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="m-0">
+                    <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
+                    <button type="submit" class="btn btn--secondary w-full"
+                            onclick="return confirm('Quitter la battle ?')">
+                        Quitter la battle
+                    </button>
+                </form>
+            </aside>
+        </section>
+    </main>
+
+    {% include 'partial/_footer.html.twig' %}
+
+    <script type="module">
+        const participantsUrl = '{{ path('app_battle_room_participants', { code: battle.code }) }}';
+        const cardTemplate = document.getElementById('player-card-template');
+        const playersContainer = document.getElementById('players-list');
+        const countBadge = document.getElementById('players-count-badge');
+
+        function updateCountBadge(playersCount, maxPlayers) {
+            if (!countBadge || playersCount === undefined || maxPlayers === undefined) return;
+            countBadge.innerHTML = `<span class="live-dot"></span> ${Number(playersCount)} / ${Number(maxPlayers)} joueurs`;
+        }
+
+        function createPlayerCardElement(player) {
+            const clone = cardTemplate.content.firstElementChild.cloneNode(true);
+            const name = player.name || 'Anonyme';
+
+            const initialEl = clone.querySelector('[data-player-initial]');
+            if (initialEl) initialEl.textContent = name.charAt(0).toUpperCase();
+
+            const nameEl = clone.querySelector('[data-player-name]');
+            if (nameEl) {
+                nameEl.textContent = name;
+                nameEl.title = name;
+            }
+
+            const statusEl = clone.querySelector('[data-player-status]');
+            if (statusEl) {
+                const badge = document.createElement('span');
+                if (player.host) {
+                    badge.className = 'editorial-badge editorial-badge-accent px-3 py-1.5 text-xs font-bold uppercase tracking-wider';
+                    badge.textContent = '👑 Hôte';
+                } else if (player.ready) {
+                    badge.className = 'editorial-badge editorial-badge-success px-3 py-1.5 text-xs font-bold uppercase tracking-wider';
+                    badge.textContent = '✓ Prêt';
+                } else {
+                    badge.className = 'editorial-badge px-3 py-1.5 text-xs opacity-75';
+                    badge.textContent = '⏳ En attente';
+                }
+                statusEl.replaceChildren(badge);
+            }
+
+            return clone;
+        }
+
+        async function syncParticipants() {
+            try {
+                const response = await fetch(participantsUrl, { headers: { Accept: 'application/json' } });
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (!data?.success) return;
+
+                if (data.status && data.status !== 'waiting') {
+                    window.location.reload();
+                    return;
+                }
+
+                updateCountBadge(data.playersCount, data.maxPlayers);
+
+                if (playersContainer && cardTemplate && Array.isArray(data.participants)) {
+                    const currentNames = Array.from(playersContainer.querySelectorAll('[data-player-name]'))
+                        .map((el) => el.textContent.trim().toLowerCase());
+                    const nextNames = data.participants.map((p) => (p.name || '').trim().toLowerCase());
+
+                    const isSame = currentNames.length === nextNames.length
+                        && currentNames.every((val, idx) => val === nextNames[idx]);
+
+                    if (!isSame) {
+                        playersContainer.replaceChildren(...data.participants.map(createPlayerCardElement));
+                    }
+                }
+            } catch {
+                // Ignore transient network errors
+            }
+        }
+
+        setInterval(syncParticipants, 2500);
+
+        window.PythonUIBattle?.subscribeMercure('{{ battle.code }}', {
+            fallbackLobbyUrl: '{{ path('app_battle_lobby') }}',
+            notifySolo: false,
+            onPlayerLeft(data) {
+                updateCountBadge(data.playersCount, data.maxPlayers);
+                syncParticipants();
+            },
+            onMessage(data) {
+                if (data.type === 'player_joined') {
+                    updateCountBadge(data.playersCount, data.maxPlayers);
+                    const playerName = typeof data.player === 'object' && data.player !== null
+                        ? (data.player.name || '')
+                        : String(data.player || '');
+                    if (playerName) {
+                        window.PythonUIBattle.showToast(`Un nouveau joueur a rejoint : ${playerName}`);
+                        syncParticipants();
+                    }
+                }
+            },
+        });
+    </script>
+{% endblock %}

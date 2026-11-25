@@ -1,7 +1,6 @@
 {% set latestVer = component.latestVersion %}
 {% set initialCode = latestVer ? latestVer.code : '' %}
-
-{% set initialDoc %}
+{% set docWrapper %}
 <!doctype html>
 <html>
     <head>
@@ -11,11 +10,7 @@
         <style>
             *, *::before, *::after { box-sizing: border-box; }
             iframe { display: none !important; }
-            html {
-                height: 100%;
-                margin: 0;
-                padding: 0;
-            }
+            html { height: 100%; margin: 0; padding: 0; }
             body {
                 margin: 0;
                 padding: 24px;
@@ -32,9 +27,10 @@
             }
         </style>
     </head>
-    <body>{{ initialCode|raw }}</body>
+    <body>__COMPONENT_CODE__</body>
 </html>
 {% endset %}
+{% set initialDoc = docWrapper|replace({'__COMPONENT_CODE__': initialCode}) %}
 
 <div class="editorial-card p-4 md:p-6">
     <div class="flex justify-between items-center mb-4 pb-4 border-b border-ink">
@@ -182,6 +178,8 @@
             emptyState?.classList.remove('hidden');
         }
 
+        const docTemplate = {{ docWrapper|json_encode|raw }};
+
         const updateFrame = (code) => {
             if (!frame) return;
             if (!code || code.trim() === '' || code === 'vide') {
@@ -190,40 +188,7 @@
             } else {
                 frame.classList.remove('hidden');
                 if (emptyState) emptyState.classList.add('hidden');
-                frame.srcdoc = `
-                    <!doctype html>
-                    <html>
-                        <head>
-                            <meta charset="utf-8">
-                            <meta name="viewport" content="width=device-width, initial-scale=1">
-                            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; script-src 'unsafe-inline'; font-src data:; frame-src 'none'; connect-src 'none'; form-action 'none';">
-                            <style>
-                                *, *::before, *::after { box-sizing: border-box; }
-                                iframe { display: none !important; }
-                                html {
-                                    height: 100%;
-                                    margin: 0;
-                                    padding: 0;
-                                }
-                                body {
-                                    margin: 0;
-                                    padding: 24px;
-                                    min-height: 100%;
-                                    box-sizing: border-box;
-                                    display: flex;
-                                    flex-direction: column;
-                                    align-items: center;
-                                    justify-content: center;
-                                    align-items: safe center;
-                                    justify-content: safe center;
-                                    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                                    background-color: transparent;
-                                }
-                            </style>
-                        </head>
-                        <body>${code}</body>
-                    </html>
-                `;
+                frame.srcdoc = docTemplate.replace('__COMPONENT_CODE__', () => code);
             }
         };
 

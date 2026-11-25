@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Component;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -27,24 +28,12 @@ class ComponentRepository extends ServiceEntityRepository
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit);
 
-        if ($type !== null && $type !== '') {
-            $qb->andWhere('c.type = :type')
-               ->setParameter('type', $type);
-        }
+        $this->applyCatalogueFilters($qb, $type, $search, true);
 
-        if ($search !== null && trim($search) !== '') {
-            $qb->leftJoin('c.author', 'u')
-               ->leftJoin('c.tags', 't')
-               ->andWhere('c.name LIKE :search OR c.description LIKE :search OR u.username LIKE :search OR t.name LIKE :search')
-               ->setParameter('search', '%' . trim($search) . '%')
-               ->distinct();
-        }
-
+        /** @var list<Component> $components */
         $components = $qb->getQuery()->getResult();
 
-        foreach ($components as $component) {
-            $component->getLatestVersion();
-        }
+        $this->warmUpVersions($components);
 
         return $components;
     }
@@ -55,17 +44,7 @@ class ComponentRepository extends ServiceEntityRepository
             ->select('COUNT(DISTINCT c.id)')
             ->andWhere('c.deletedAt IS NULL');
 
-        if ($type !== null && $type !== '') {
-            $qb->andWhere('c.type = :type')
-               ->setParameter('type', $type);
-        }
-
-        if ($search !== null && trim($search) !== '') {
-            $qb->leftJoin('c.author', 'u')
-               ->leftJoin('c.tags', 't')
-               ->andWhere('c.name LIKE :search OR c.description LIKE :search OR u.username LIKE :search OR t.name LIKE :search')
-               ->setParameter('search', '%' . trim($search) . '%');
-        }
+        $this->applyCatalogueFilters($qb, $type, $search, false);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -75,16 +54,20 @@ class ComponentRepository extends ServiceEntityRepository
      */
     public function getComponentPaginatedByUser(int $page, int $limit, int $userId): array
     {
-        $query = $this->createQueryBuilder('c')
+        /** @var list<Component> $components */
+        $components = $this->createQueryBuilder('c')
             ->andWhere('IDENTITY(c.author) = :userId')
             ->andWhere('c.deletedAt IS NULL')
             ->setParameter('userId', $userId)
             ->orderBy('c.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)
-            ->getQuery();
+            ->getQuery()
+            ->getResult();
 
-        return $query->getResult();
+        $this->warmUpVersions($components);
+
+        return $components;
     }
 
     public function countComponentsByUser(int $userId): int
@@ -101,6 +84,10 @@ class ComponentRepository extends ServiceEntityRepository
     public function findBySlug(string $slug): ?Component
     {
         return $this->createQueryBuilder('c')
+            ->leftJoin('c.versions', 'v')
+            ->addSelect('v')
+            ->leftJoin('c.author', 'u')
+            ->addSelect('u')
             ->andWhere('c.slug = :slug')
             ->andWhere('c.deletedAt IS NULL')
             ->setParameter('slug', $slug)
@@ -111,6 +98,8 @@ class ComponentRepository extends ServiceEntityRepository
     public function findBySlugForUser(string $slug, int $userId): ?Component
     {
         return $this->createQueryBuilder('c')
+            ->leftJoin('c.versions', 'v')
+            ->addSelect('v')
             ->andWhere('c.slug = :slug')
             ->andWhere('IDENTITY(c.author) = :userId')
             ->andWhere('c.deletedAt IS NULL')
@@ -137,28 +126,43 @@ class ComponentRepository extends ServiceEntityRepository
         return $query->getQuery()->getOneOrNullResult() !== null;
     }
 
-//    /**
-//     * @return Component[] Returns an array of Component objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    private function applyCatalogueFilters(QueryBuilder $qb, ?string $type, ?string $search, bool $distinct): void
+    {
+        if ($type !== null && $type !== '') {
+            $qb->andWhere('c.type = :type')
+               ->setParameter('type', $type);
+        }
 
-//    public function findOneBySomeField($value): ?Component
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ($search !== null && trim($search) !== '') {
+            $qb->leftJoin('c.author', 'u')
+               ->leftJoin('c.tags', 't')
+               ->andWhere('c.name LIKE :search OR c.description LIKE :search OR u.username LIKE :search OR t.name LIKE :search')
+               ->setParameter('search', '%' . trim($search) . '%');
+
+            if ($distinct) {
+                $qb->distinct();
+            }
+        }
+    }
+
+    /**
+     * Pré-charge les versions et auteurs des composants paginés en une seule requête DQL (évite le N+1).
+     *
+     * @param list<Component> $components
+     */
+    private function warmUpVersions(array $components): void
+    {
+        if ($components === []) {
+            return;
+        }
+
+        $this->createQueryBuilder('c')
+            ->select('PARTIAL c.{id}', 'v', 'u')
+            ->leftJoin('c.versions', 'v')
+            ->leftJoin('c.author', 'u')
+            ->andWhere('c IN (:components)')
+            ->setParameter('components', $components)
+            ->getQuery()
+            ->getResult();
+    }
 }

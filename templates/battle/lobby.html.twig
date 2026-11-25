@@ -1,455 +1,163 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Lobby - UI Battle{% endblock %}
+{% block title %}Battles — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="battle-main">
+    <main>
         {% include 'componentsBattle/_hero.html.twig' with {
-            title: battle is defined ? 'Salle ' ~ battle.code : 'Lobby Battle',
-            subtitle: battle is defined
-                ? 'En attente des participants : partagez le code ' ~ battle.code ~ ' pour inviter des adversaires.'
-                : 'Rejoignez une partie en cours ou créez votre propre arène.',
+            title: 'Battle lobby',
+            subtitle: 'Rejoignez une partie en cours ou lancez votre propre défi.',
             current: 1
         } %}
 
-        {# Conteneur de toasts temps réel #}
-        <div id="toast-container" class="pixel-toast-container"></div>
-
-        {# Flashs #}
         {% for type, messages in app.flashes %}
             {% for message in messages %}
-                <div class="container mx-auto px-6 sm:px-8 lg:px-12 pt-4">
-                    <div class="pixel-card p-4 flex items-center justify-between !border-accent" role="alert">
+                <div class="shell pt-6">
+                    <div class="panel p-4 flex items-center justify-between !border-acid" role="alert">
                         <span class="font-bold text-ink">{{ message }}</span>
-                        <button type="button" class="text-ink hover:text-accent font-bold" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
+                        <button type="button" class="text-ink hover:text-acid font-bold cursor-pointer" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
                     </div>
                 </div>
             {% endfor %}
         {% endfor %}
 
-        {% if activeBattle is defined and activeBattle is not null %}
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12 pt-4">
-                <div class="pixel-card p-4 flex flex-wrap items-center justify-between gap-4 !border-accent" role="alert">
+        {% set hasActiveBattle = activeBattle is defined and activeBattle is not null %}
+
+        {% if hasActiveBattle %}
+            <div class="shell pt-6">
+                <div class="panel p-5 flex flex-wrap items-center justify-between gap-4 !border-acid shadow-solid-accent" role="alert">
                     <div>
-                        <strong class="block font-display text-xs text-ink mb-1">
-                            Partie en cours (Code : {{ activeBattle.code }})
-                        </strong>
-                        <span class="text-xs text-dim">Vous participez déjà à une battle. Terminez-la avant d'en rejoindre une autre.</span>
+                        <p class="eyebrow text-acid mb-1">Partie en cours (Code : {{ activeBattle.code }})</p>
+                        <span class="text-xs text-muted block">Vous avez une battle en cours. Vous pouvez la rejoindre pour continuer ou l'abandonner pour en lancer une nouvelle.</span>
                     </div>
-                    <a href="{{ path('app_battle_room', { code: activeBattle.code }) }}" class="pixel-btn pixel-btn-primary px-6">
-                        Rejoindre ma battle
-                    </a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ path('app_battle_room', { code: activeBattle.code }) }}" class="btn btn--primary">
+                            Rejoindre ma battle
+                        </a>
+                        <form action="{{ path('app_battle_leave', { code: activeBattle.code }) }}" method="post" class="m-0 inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ activeBattle.code) }}">
+                            <button type="submit" class="btn btn--danger text-xs" onclick="return confirm('Quitter définitivement cette battle ?')">
+                                Quitter la battle
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         {% endif %}
 
-        <section class="py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                    {# Colonne principale #}
-                    <div class="lg:col-span-8">
-
-                        {% if battle is defined %}
-                            {# Salle d'attente #}
-                            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-ink">
-                                <div>
-                                    <h2 class="pixel-title text-xl font-bold mb-1">Participants</h2>
-                                    <p class="text-dim text-sm mb-0">En attente de challengers...</p>
-                                </div>
-                                <span id="players-count-badge" class="pixel-badge">
-                                    {{ players|length }} / {{ battle.maxPlayers }} joueurs
-                                </span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" id="players-list">
-                                {% for player in players %}
-                                    {% include 'componentsBattle/_player_card.html.twig' %}
-                                {% endfor %}
-                            </div>
-
-                        {% else %}
-                            {# Liste des battles ouvertes #}
-                            <div class="flex items-center justify-between mb-6 pb-4 border-b border-ink">
-                                <h2 class="pixel-title text-xl font-bold mb-0">Arènes ouvertes</h2>
-                                <span class="pixel-badge">
-                                    {{ openBattles|length }} disponible{{ openBattles|length > 1 ? 's' : '' }}
-                                </span>
-                            </div>
-
-                            {% if openBattles is empty %}
-                                <div class="pixel-card text-center py-12">
-                                    <p class="text-dim text-sm mb-0">Aucune arène ouverte actuellement.<br>Créez la première pour affronter la communauté !</p>
-                                </div>
-                            {% else %}
-                                <div class="space-y-4">
-                                    {% for openBattle in openBattles %}
-                                        <div class="pixel-card p-4">
-                                            <div class="flex flex-wrap items-center justify-between gap-4">
-                                                <div>
-                                                    <h3 class="font-display text-sm font-bold text-ink mb-1">
-                                                        Salle <span class="text-accent">{{ openBattle.code }}</span>
-                                                    </h3>
-                                                    <small class="text-dim font-mono text-xs">
-                                                        {{ openBattle.participants|length }} / {{ openBattle.maxPlayers }} joueurs
-                                                        / créée à {{ openBattle.createdAt|date('H\\hi') }}
-                                                    </small>
-                                                </div>
-                                                {% if activeBattle is defined and activeBattle is not null %}
-                                                    {% if activeBattle.code == openBattle.code %}
-                                                        <a href="{{ path('app_battle_room', { code: openBattle.code }) }}" class="pixel-btn pixel-btn-primary px-6">
-                                                            Ma battle
-                                                        </a>
-                                                    {% else %}
-                                                        <button type="button" class="pixel-btn pixel-btn-outline px-6 opacity-50 cursor-not-allowed" disabled>
-                                                            Indisponible
-                                                        </button>
-                                                    {% endif %}
-                                                {% else %}
-                                                    <form action="{{ path('app_battle_join') }}" method="post" class="m-0">
-                                                        <input type="hidden" name="code" value="{{ openBattle.code }}">
-                                                        <input type="hidden" name="_token" value="{{ csrf_token('battle_join') }}">
-                                                        <button type="submit" class="pixel-btn pixel-btn-primary px-6">
-                                                            Rejoindre
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        {% endif %}
+        <section class="page shell battle-layout">
+            <div>
+                <div class="list-heading">
+                    <div>
+                        <p class="eyebrow">Salons disponibles</p>
+                        <h2>En cours</h2>
                     </div>
-
-                    {# Colonne latérale #}
-                    <div class="lg:col-span-4 space-y-6">
-
-                        {% if battle is defined %}
-                            {# Salle : Code & Actions #}
-                            <div class="pixel-card p-6 text-center">
-                                <div class="pixel-badge inline-block mb-3">CODE D'INVITATION</div>
-                                <p class="font-display font-extrabold text-3xl text-accent tracking-widest mb-2">
-                                    {{ battle.code }}
-                                </p>
-                                <p class="text-dim text-xs mb-0">
-                                    Transmettez ce code à vos rivaux pour qu'ils rejoignent l'arène.
-                                </p>
-                            </div>
-
-                            {% if isHost is defined and isHost %}
-                                <form action="{{ path('app_battle_start_theme', { code: battle.code }) }}" method="post" class="m-0">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('battle_start_theme_' ~ battle.code) }}">
-                                    <button type="submit" class="pixel-btn pixel-btn-primary w-full py-3 mb-3">
-                                        Lancer la battle
-                                    </button>
-                                </form>
-
-                                <form action="{{ path('app_battle_stop', { code: battle.code }) }}" method="post" class="m-0">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('battle_stop_' ~ battle.code) }}">
-                                    <button type="submit" class="pixel-btn !bg-red-600 !border-red-600 !text-white hover:!bg-red-700 w-full py-2 mb-3"
-                                            onclick="return confirm('Arrêter définitivement la battle pour tout le monde ?')">
-                                        Arrêter la battle
-                                    </button>
-                                </form>
-                            {% else %}
-                                <div class="pixel-badge text-center block py-3 mb-3">
-                                    En attente du lancement par l'hôte...
-                                </div>
-                            {% endif %}
-
-                            <form action="{{ path('app_battle_leave', { code: battle.code }) }}" method="post" class="m-0">
-                                <input type="hidden" name="_token" value="{{ csrf_token('battle_leave_' ~ battle.code) }}">
-                                <button type="submit" class="pixel-btn pixel-btn-outline w-full py-2"
-                                        onclick="return confirm('Quitter la battle ?')">
-                                    Quitter la battle
-                                </button>
-                            </form>
-
-                        {% else %}
-                            {# Rejoindre par code #}
-                            <div class="pixel-card p-6">
-                                <h2 class="pixel-title text-base font-bold mb-4">Rejoindre par code</h2>
-                                <form action="{{ path('app_battle_join') }}" method="post" class="space-y-4">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('battle_join') }}">
-                                    <div>
-                                        <label for="battle-code" class="editorial-label">Code de l'arène</label>
-                                        <input type="text"
-                                               class="editorial-input text-center text-lg tracking-widest font-display uppercase"
-                                               id="battle-code"
-                                               name="code"
-                                               placeholder="EX: ABC123"
-                                               minlength="6"
-                                               maxlength="6"
-                                               pattern="[A-Za-z0-9]{6}"
-                                               title="Le code d'invitation doit comporter exactement 6 caractères alphanumériques"
-                                               required
-                                               {{ (activeBattle is defined and activeBattle is not null) ? 'disabled' : '' }}>
-                                    </div>
-                                    <button class="pixel-btn pixel-btn-primary w-full" type="submit"
-                                            {{ (activeBattle is defined and activeBattle is not null) ? 'disabled' : '' }}>
-                                        Rejoindre
-                                    </button>
-                                    {% if activeBattle is defined and activeBattle is not null %}
-                                        <div class="text-xs text-accent mt-2 font-bold">
-                                            Une battle est déjà en cours.
-                                        </div>
-                                    {% endif %}
-                                </form>
-                            </div>
-
-                            {# Créer une nouvelle battle #}
-                            <div class="pixel-card p-6">
-                                <h2 class="pixel-title text-base font-bold mb-2">Créer une arène</h2>
-                                <p class="text-xs text-dim mb-4">
-                                    Un code unique sera attribué pour convier d'autres joueurs.
-                                </p>
-                                <form action="{{ path('app_battle_create') }}" method="post" class="space-y-4">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('battle_create') }}">
-
-                                    <div class="space-y-3">
-                                        <label class="editorial-label">Visibilité</label>
-                                        <div class="flex items-center gap-3">
-                                            <input class="w-4 h-4 text-accent border-2 border-ink accent-accent" type="radio" name="visibility" id="vis-public" value="public" checked>
-                                            <label class="text-xs font-bold text-ink cursor-pointer" for="vis-public">
-                                                <span>Publique</span>
-                                                <span class="block text-[11px] text-dim font-normal">Accessible à tous dans la liste ouverte.</span>
-                                            </label>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <input class="w-4 h-4 text-accent border-2 border-ink accent-accent" type="radio" name="visibility" id="vis-private" value="private">
-                                            <label class="text-xs font-bold text-ink cursor-pointer" for="vis-private">
-                                                <span>Privée</span>
-                                                <span class="block text-[11px] text-dim font-normal">Accessible uniquement via le code.</span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    {% if activeBattle is defined and activeBattle is not null %}
-                                        <button type="submit" class="pixel-btn pixel-btn-outline w-full opacity-50 cursor-not-allowed" disabled>
-                                            Création indisponible
-                                        </button>
-                                    {% else %}
-                                        <button type="submit" class="pixel-btn pixel-btn-primary w-full py-3">
-                                            Créer l'arène
-                                        </button>
-                                    {% endif %}
-                                </form>
-                            </div>
-                        {% endif %}
-
-                    </div>
+                    <span class="live-pill">
+                        <span class="live-dot"></span>
+                        {{ openBattles|length }} live
+                    </span>
                 </div>
+
+                {% if openBattles is empty %}
+                    <div class="panel text-center py-12">
+                        <p class="eyebrow mb-2">Aucun salon actif</p>
+                        <h3 class="font-bold text-xl mb-2">Aucune arène ouverte actuellement</h3>
+                        <p class="text-muted text-sm max-w-md mx-auto mb-6">
+                            Créez la première arène publique ou privée pour affronter la communauté !
+                        </p>
+                    </div>
+                {% else %}
+                    <div>
+                        {% for openBattle in openBattles %}
+                            <article class="arena-row">
+                                <div class="arena-row__number">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</div>
+                                <div>
+                                    <h3>Salle {{ openBattle.code }}</h3>
+                                    <p>{{ openBattle.participants|length }} / {{ openBattle.maxPlayers }} joueurs &middot; créée à {{ openBattle.createdAt|date('H\\hi') }}</p>
+                                </div>
+                                {% if hasActiveBattle %}
+                                    {% if activeBattle.code == openBattle.code %}
+                                        <a href="{{ path('app_battle_room', { code: openBattle.code }) }}" class="btn btn--primary">
+                                            Ma battle
+                                        </a>
+                                    {% else %}
+                                        <button type="button" class="btn btn--secondary opacity-50 cursor-not-allowed" disabled>
+                                            Indisponible
+                                        </button>
+                                    {% endif %}
+                                {% else %}
+                                    <form action="{{ path('app_battle_join') }}" method="post" class="m-0">
+                                        <input type="hidden" name="code" value="{{ openBattle.code }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('battle_join') }}">
+                                        <button type="submit" class="btn btn--primary">
+                                            Rejoindre
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
             </div>
+
+            <aside class="battle-aside">
+                <p class="eyebrow">Accès privé</p>
+                <h2>Un code suffit.</h2>
+                <form action="{{ path('app_battle_join') }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('battle_join') }}">
+                    <label class="field" for="battle-code">
+                        <span>Code de l’arène</span>
+                        <input type="text"
+                               id="battle-code"
+                               name="code"
+                               placeholder="EX : ABC123"
+                               minlength="6"
+                               maxlength="6"
+                               pattern="[A-Za-z0-9]{6}"
+                               title="Le code d'invitation doit comporter exactement 6 caractères alphanumériques"
+                               required
+                               {{ hasActiveBattle ? 'disabled' : '' }}>
+                    </label>
+                    <button class="btn btn--primary w-full" type="submit" {{ hasActiveBattle ? 'disabled' : '' }}>
+                        Rejoindre par code
+                    </button>
+                </form>
+
+                <div class="aside-rule"></div>
+
+                <p class="eyebrow">Nouvelle partie</p>
+                <p>Créez une arène et invitez jusqu’à 8 personnes.</p>
+                <form action="{{ path('app_battle_create') }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('battle_create') }}">
+                    <div class="field mb-4">
+                        <span>Visibilité</span>
+                        <div class="flex items-center gap-4 pt-1">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                                <input type="radio" name="visibility" value="public" checked>
+                                Publique
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                                <input type="radio" name="visibility" value="private">
+                                Privée
+                            </label>
+                        </div>
+                    </div>
+
+                    {% if hasActiveBattle %}
+                        <button type="submit" class="btn btn--secondary w-full opacity-50 cursor-not-allowed" disabled>
+                            Création indisponible
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn--secondary w-full">
+                            Créer une arène
+                        </button>
+                    {% endif %}
+                </form>
+            </aside>
         </section>
     </main>
 
-    {% include 'componentsBattle/_footer.html.twig' %}
-
-    {% if battle is defined %}
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const topic = 'battle_{{ battle.code }}';
-                const hubUrl = new URL('/.well-known/mercure', window.location.origin);
-                hubUrl.searchParams.append('topic', topic);
-
-                const eventSource = new EventSource(hubUrl);
-
-                function showToast(message, isSolo = false) {
-                    const container = document.getElementById('toast-container');
-                    if (!container) return;
-                    const toast = document.createElement('div');
-                    toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
-                    toast.textContent = message;
-                    container.appendChild(toast);
-                    setTimeout(() => {
-                        toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                        toast.style.opacity = '0';
-                        toast.style.transform = 'translateY(10px)';
-                        setTimeout(() => toast.remove(), 500);
-                    }, 5000);
-                }
-
-                function escapeHtml(str) {
-                    const div = document.createElement('div');
-                    div.textContent = str;
-                    return div.innerHTML;
-                }
-
-                // Polling toutes les 2.5 secondes pour synchroniser les participants et le compteur (complément Mercure SSE)
-                const participantsUrl = '{{ path('app_battle_room_participants', { code: battle.code }) }}';
-
-                async function syncParticipants() {
-                    try {
-                        const response = await fetch(participantsUrl, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (!response.ok) return;
-
-                        const data = await response.json();
-                        if (!data || !data.success) return;
-
-                        // Si la battle n'est plus en attente (transition vers theme ou finished), basculer
-                        if (data.status && data.status !== 'waiting') {
-                            window.location.reload();
-                            return;
-                        }
-
-                        // Synchronisation du badge de compteur
-                        const badge = document.getElementById('players-count-badge');
-                        if (badge && data.playersCount !== undefined && data.maxPlayers !== undefined) {
-                            badge.textContent = `${data.playersCount} / ${data.maxPlayers} joueurs`;
-                        }
-
-                        function buildPlayerCardHtml(playerName, isHost, isReady) {
-                            const safeName = escapeHtml(playerName || 'Anonyme');
-                            const initial = escapeHtml((playerName || 'A').charAt(0).toUpperCase());
-                            const badgeHtml = isHost
-                                ? '<span class="pixel-badge !bg-accent !text-white !border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider shadow-sm">👑 Hôte</span>'
-                                : (isReady
-                                    ? '<span class="pixel-badge !bg-emerald-100 !text-emerald-900 !border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider">✓ Prêt</span>'
-                                    : '<span class="pixel-badge px-3 py-1.5 text-xs opacity-75">⏳ En attente</span>');
-
-                            return `
-                                <div class="pixel-card h-full text-center p-6 sm:p-8 flex flex-col items-center justify-between relative overflow-hidden transition-all duration-150 hover:translate-y-[-2px]">
-                                    <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5" title="En ligne">
-                                        <span class="relative flex h-2.5 w-2.5">
-                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                                        </span>
-                                        <span class="editorial-mono text-[10px] text-dim uppercase">Live</span>
-                                    </div>
-                                    <div class="w-20 h-20 sm:w-24 sm:h-24 bg-surface-alt border-3 border-ink text-ink font-display text-2xl sm:text-3xl rounded-sm inline-flex items-center justify-center mb-4 mt-1 font-black shadow-[4px_4px_0px_#16343c]">
-                                        ${initial}
-                                    </div>
-                                    <div class="w-full mb-4">
-                                        <h3 class="font-display text-base sm:text-lg font-black text-ink mb-1 truncate px-2" title="${safeName}">
-                                            ${safeName}
-                                        </h3>
-                                        <span class="editorial-mono text-xs text-dim block">CHALLENGER</span>
-                                    </div>
-                                    <div class="mt-auto">
-                                        ${badgeHtml}
-                                    </div>
-                                </div>
-                            `;
-                        }
-
-                        // Synchronisation de la liste des joueurs
-                        const playersContainer = document.getElementById('players-list');
-                        if (playersContainer && Array.isArray(data.participants)) {
-                            const currentCards = Array.from(playersContainer.querySelectorAll('h3')).map(h => h.textContent.trim().toLowerCase());
-                            const newNames = data.participants.map(p => (p.name || '').trim().toLowerCase());
-
-                            const isSame = currentCards.length === newNames.length &&
-                                currentCards.every((val, idx) => val === newNames[idx]);
-
-                            if (!isSame) {
-                                playersContainer.innerHTML = '';
-                                data.participants.forEach(player => {
-                                    const col = document.createElement('div');
-                                    col.className = 'w-full';
-                                    const playerName = player.name || 'Anonyme';
-                                    col.innerHTML = buildPlayerCardHtml(playerName, player.host, player.ready);
-                                    playersContainer.appendChild(col);
-                                });
-                            }
-                        }
-                    } catch (e) {
-                        // Tolérance aux micro-coupures réseau
-                    }
-                }
-
-                setInterval(syncParticipants, 2500);
-
-                eventSource.onmessage = function (event) {
-                    try {
-                        const data = JSON.parse(event.data);
-
-                        // 1. Joueur rejoint
-                        if (data.type === 'player_joined') {
-                            const badge = document.getElementById('players-count-badge');
-                            if (badge) {
-                                badge.textContent = `${data.playersCount} / ${data.maxPlayers} joueurs`;
-                            }
-
-                            const playerName = (typeof data.player === 'object' && data.player !== null)
-                                ? (data.player.name || '')
-                                : String(data.player || '');
-
-                            if (playerName) {
-                                showToast('Un nouveau joueur a rejoint : ' + playerName);
-
-                                const playersContainer = document.getElementById('players-list');
-                                if (playersContainer) {
-                                    const exists = Array.from(playersContainer.querySelectorAll('h3')).some(
-                                        el => el.textContent.trim().toLowerCase() === playerName.trim().toLowerCase()
-                                    );
-
-                                    if (!exists) {
-                                        const col = document.createElement('div');
-                                        col.className = 'w-full';
-                                        col.innerHTML = buildPlayerCardHtml(playerName, false, true);
-                                        playersContainer.appendChild(col);
-                                    }
-                                }
-                            }
-                        }
-
-                        // 2. Joueur quitte
-                        if (data.type === 'player_left') {
-                            const badge = document.getElementById('players-count-badge');
-                            if (badge) {
-                                if (data.isSolo) {
-                                    badge.textContent = `1 / ${data.maxPlayers} joueurs (Mode Solo)`;
-                                } else {
-                                    badge.textContent = `${data.playersCount} / ${data.maxPlayers} joueurs`;
-                                }
-                            }
-
-                            const leftPlayerName = (typeof data.player === 'object' && data.player !== null)
-                                ? (data.player.name || '')
-                                : String(data.player || '');
-
-                            if (leftPlayerName) {
-                                showToast('Le joueur ' + leftPlayerName + ' a quitté la battle.');
-                                if (data.isSolo) {
-                                    showToast('Vous êtes désormais seul dans la battle (Mode Solo).', true);
-                                }
-
-                                const playersContainer = document.getElementById('players-list');
-                                if (playersContainer) {
-                                    const cards = Array.from(playersContainer.querySelectorAll('.pixel-card'));
-                                    cards.forEach(card => {
-                                        const h3 = card.querySelector('h3');
-                                        if (h3 && h3.textContent.trim().toLowerCase() === leftPlayerName.trim().toLowerCase()) {
-                                            card.parentElement?.remove();
-                                        }
-                                    });
-                                }
-                            }
-                        }
-
-                        // 3. Battle arrêtée
-                        if (data.type === 'battle_stopped') {
-                            window.location.href = data.redirectUrl || '{{ path('app_battle_lobby') }}';
-                        }
-
-                        // 4. Étape changée
-                        if (data.type === 'step_changed' && data.redirectUrl) {
-                            window.location.href = data.redirectUrl;
-                        }
-                    } catch (err) {
-                        console.error('Erreur SSE Mercure lobby :', err);
-                    }
-                };
-
-                eventSource.onerror = function (err) {
-                    console.warn('Reconnexion Mercure...', err);
-                };
-            });
-        </script>
-    {% endif %}
+    {% include 'partial/_footer.html.twig' %}
 {% endblock %}

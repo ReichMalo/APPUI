@@ -1,23 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Erreur — APPUI Studio{% endblock %}
+{% block title %}Erreur — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12 flex items-center min-h-[calc(100vh-250px)]">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12 text-center py-8">
-            <span class="editorial-mono text-red-600 mb-3 block text-sm tracking-widest font-bold">
-                ERREUR SYSTÈME {{ status_code|default('') }}
-            </span>
-            <h1 class="editorial-headline my-4 text-3xl sm:text-5xl md:text-6xl">
-                UNE ERREUR EST SURVENUE
+    <main class="page shell min-h-[calc(100vh-280px)] flex items-center justify-center py-12">
+        <div class="panel p-8 sm:p-12 max-w-xl w-full text-center">
+            <p class="eyebrow !text-danger mb-2">
+                Erreur système {{ status_code|default('') }}
+            </p>
+            <h1 class="text-4xl sm:text-5xl font-bold text-ink mb-4">
+                Une erreur est survenue.
             </h1>
-            <p class="editorial-lead mx-auto mb-8 max-w-lg text-base">
+            <p class="text-sm text-muted mx-auto mb-8 max-w-md leading-relaxed">
                 {{ status_text|default('Une anomalie inattendue a été rencontrée lors du traitement de votre requête.') }}
             </p>
             <div class="flex justify-center flex-wrap gap-4">
-                <a href="{{ path('app_home') }}" class="editorial-btn editorial-btn-primary">
+                <a href="{{ path('app_home') }}" class="btn btn--primary">
                     Retour à l'accueil
                 </a>
             </div>

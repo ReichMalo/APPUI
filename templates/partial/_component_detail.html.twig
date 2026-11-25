@@ -1,0 +1,111 @@
+{% set isOwnerView = is_owner_view|default(false) %}
+{% set sortedVersions = component.versions|sort((a, b) => b.createdAt <=> a.createdAt) %}
+
+<main class="page shell">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <a class="btn btn--secondary" href="{{ path(back_route) }}">
+            &larr; {{ isOwnerView ? 'Retour à mes publications' : 'Retour au catalogue' }}
+        </a>
+
+        {% if isOwnerView %}
+            <div class="flex items-center gap-3">
+                <a class="btn btn--secondary" href="{{ path('app_publication_edit', { slug: component.slug }) }}">
+                    Modifier
+                </a>
+                <a class="btn btn--danger" href="{{ path('app_publication_delete', { slug: component.slug }) }}">
+                    Supprimer
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+        <div class="lg:col-span-8">
+            {% include 'partial/_component_viewer.html.twig' with {
+                component: component,
+                subtitle: isOwnerView ? 'MON COMPOSANT' : 'COMPOSANT INSPECTEUR'
+            } %}
+        </div>
+
+        <div class="lg:col-span-4 space-y-6">
+            <div class="panel p-6">
+                <p class="eyebrow mb-1">Métadonnées</p>
+                <h2 class="text-xl font-bold text-ink mb-3">À propos</h2>
+                <p class="text-sm text-muted leading-relaxed mb-4">
+                    {{ component.description|default(isOwnerView ? 'Aucune description renseignée.' : 'Aucune description fournie par l\'auteur.') }}
+                </p>
+
+                <div class="font-mono text-xs pt-4 border-t border-ink text-muted space-y-2">
+                    {% if isOwnerView %}
+                        <div class="flex justify-between py-1">
+                            <span>Statut :</span>
+                            <span class="text-ink font-semibold">{{ component.status == 'published' ? 'Public' : 'Brouillon privé' }}</span>
+                        </div>
+                    {% else %}
+                        <div class="flex justify-between py-1">
+                            <span>Auteur :</span>
+                            <span class="text-ink font-semibold">{{ component.author ? '@' ~ component.author.username : 'Anonyme' }}</span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span>Type :</span>
+                            <span class="text-ink font-semibold">{{ component.type ? component.type.value : 'Non classé' }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="flex justify-between py-1">
+                        <span>{{ isOwnerView ? 'Créé le :' : 'Publié le :' }}</span>
+                        <span class="text-ink font-semibold">{{ component.createdAt ? component.createdAt|date('d/m/Y') : '-' }}</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span>Total versions :</span>
+                        <span class="text-ink font-semibold">{{ component.versions|length }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <p class="eyebrow mb-0">Cycle de vie</p>
+                        <h2 class="text-xl font-bold text-ink mb-0">Versions</h2>
+                    </div>
+                    {% if isOwnerView %}
+                        <a class="btn btn--secondary text-xs !py-1 !px-2.5" href="{{ path('app_publication_version_add', { slug: component.slug }) }}">
+                            + Version
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if sortedVersions|length > 0 %}
+                    <div class="flex flex-col gap-2 mb-6">
+                        {% for version in sortedVersions %}
+                            <button
+                                class="p-2.5 px-3 text-left border border-ink bg-paper hover:bg-white transition-colors cursor-pointer version-button {{ loop.first ? 'active !bg-ink !text-white' : '' }}"
+                                type="button"
+                                data-version-button
+                                data-version="{{ version.version }}"
+                                data-code="{{ version.code|e('html_attr') }}"
+                                {{ loop.first ? 'aria-current="true"' : '' }}
+                            >
+                                <div class="flex justify-between items-center">
+                                    <span class="font-mono font-bold text-xs">v{{ version.version }}</span>
+                                    <small class="font-mono text-[11px] opacity-75">{{ version.createdAt|date('d/m/Y') }}</small>
+                                </div>
+                            </button>
+                        {% endfor %}
+                    </div>
+
+                    {% for version in sortedVersions %}
+                        <article class="pt-3 mb-2 border-t border-dashed border-ink/30">
+                            <div class="font-mono text-xs font-bold text-ink mb-1">Changelog v{{ version.version }}</div>
+                            <p class="text-xs text-muted mb-0">
+                                {{ version.changelog|default('Aucune note de version spécifiée.') }}
+                            </p>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-xs text-muted mb-0">Aucune version disponible.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</main>

@@ -1,12 +1,10 @@
 {# params : current (1-5) #}
-{% set steps = ['Lobby', 'Theme', 'Depot', 'Vote', 'Resultats'] %}
-<ol class="list-none flex flex-wrap gap-2 justify-start lg:justify-end mb-0 p-0">
+{% set steps = ['Lobby', 'Brief', 'Code', 'Vote', 'Résultats'] %}
+<ol class="steps">
     {% for step in steps %}
         {% set n = loop.index %}
-        <li>
-            <span class="pixel-badge {{ n == current ? '!bg-accent !text-white !border-ink font-bold' : (n < current ? '!bg-emerald-100 !text-emerald-900 !border-ink' : 'opacity-60') }}">
-                {{ n }}. {{ step|upper }}
-            </span>
+        <li class="{{ n == current ? 'steps__active' : (n < current ? 'text-white/80' : '') }}">
+            {{ step }}
         </li>
     {% endfor %}
 </ol>

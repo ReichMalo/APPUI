@@ -1,99 +1,96 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Conditions Générales d'Utilisation — APPUI Studio{% endblock %}
+{% block title %}Conditions Générales d'Utilisation — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-            <section class="editorial-hero py-8 mb-8 border-b-2 border-ink">
-                <div class="editorial-tag mb-2">
-                    <span>CADRE LÉGAL & CONDITIONS D'UTILISATION</span>
-                </div>
-                <h1 class="editorial-headline mb-3 text-3xl md:text-5xl">
-                    Conditions Générales <span class="serif-highlight">d'Utilisation</span>
-                </h1>
-                <p class="editorial-lead mb-0 max-w-2xl text-base">
-                    Règles régissant l'utilisation de la plateforme APPUI, la publication de composants et la participation aux battles de code.
-                </p>
-            </section>
+    <main class="page shell">
+        <section class="page-title page-title--studio mb-10">
+            <div>
+                <p class="eyebrow">Cadre légal &amp; conditions d'utilisation</p>
+                <h1>Conditions Générales.</h1>
+                <p>Règles régissant l'utilisation de la plateforme PythonUI, la publication de composants et la participation aux battles de code.</p>
+            </div>
+            <a href="{{ path('app_home') }}" class="btn btn--secondary">
+                &larr; Retour à l'accueil
+            </a>
+        </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div class="lg:col-span-8">
-                    <div class="editorial-card p-6 md:p-10 space-y-8">
-                        <article class="pb-6 border-b border-ink">
-                            <span class="editorial-mono text-xs text-dim block mb-1">ARTICLE 01</span>
-                            <h2 class="font-display text-xl font-bold text-ink mb-3">Objet du service</h2>
-                            <p class="text-sm text-muted leading-relaxed">
-                                APPUI est une plateforme communautaire dédiée à la création, au partage, à l'inspection et au versionnage de composants web réalisés en technologies web pures (HTML, CSS et JavaScript). La plateforme met également à disposition un module de battles de code en temps réel permettant aux développeurs de se mesurer selon des contraintes créatives et techniques.
-                            </p>
-                        </article>
-
-                        <article class="pb-6 border-b border-ink">
-                            <span class="editorial-mono text-xs text-dim block mb-1">ARTICLE 02</span>
-                            <h2 class="font-display text-xl font-bold text-ink mb-3">Inscription et Sécurité du compte</h2>
-                            <p class="text-sm text-muted leading-relaxed">
-                                L'accès aux fonctionnalités de création de composant et de participation aux battles nécessite la création d'un compte utilisateur. Tout membre s'engage à fournir des informations exactes et à préserver la stricte confidentialité de ses identifiants. Toute activité réalisée depuis un compte authentifié est réputée effectuée par son titulaire.
-                            </p>
-                        </article>
-
-                        <article class="pb-6 border-b border-ink">
-                            <span class="editorial-mono text-xs text-dim block mb-1">ARTICLE 03</span>
-                            <h2 class="font-display text-xl font-bold text-ink mb-3">Propriété intellectuelle et Code partagé</h2>
-                            <p class="text-sm text-muted leading-relaxed">
-                                Les auteurs conservent la pleine propriété de leurs créations. En publiant un composant sur APPUI ou en le soumettant lors d'une battle, l'auteur accorde à la communauté une licence non exclusive, mondiale et libre de droits pour visualiser, tester, forker et réutiliser le code dans un cadre loyal. Il est strictement interdit d'injecter des scripts malveillants, des attaques XSS ou des contenus contraires aux lois en vigueur.
-                            </p>
-                        </article>
-
-                        <article class="pb-6 border-b border-ink">
-                            <span class="editorial-mono text-xs text-dim block mb-1">ARTICLE 04</span>
-                            <h2 class="font-display text-xl font-bold text-ink mb-3">Règles des Battles de code</h2>
-                            <p class="text-sm text-muted leading-relaxed">
-                                Les battles sont régies par un principe de fair-play. Les participants s'engagent à respecter les thèmes, les styles et les contraintes tirés au sort par la machine. Les votes sont anonymes et impartiaux ; il est strictement interdit de voter pour sa propre création ou d'altérer le déroulement des concours.
-                            </p>
-                        </article>
-
-                        <article>
-                            <span class="editorial-mono text-xs text-dim block mb-1">ARTICLE 05</span>
-                            <h2 class="font-display text-xl font-bold text-ink mb-3">Modération et Résiliation</h2>
-                            <p class="text-sm text-muted leading-relaxed mb-0">
-                                L'équipe d'administration se réserve le droit de modérer, masquer ou supprimer tout composant non conforme à la charte, et de suspendre l'accès de tout utilisateur enfreignant les présentes conditions générales.
-                            </p>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-4 space-y-6">
-                    <div class="editorial-card p-6">
-                        <span class="editorial-section-tag">SYNTHÈSE</span>
-                        <h3 class="font-display text-base font-bold text-ink mb-3">En bref</h3>
-                        <ul class="space-y-3 text-sm text-muted">
-                            <li class="flex items-start gap-2">
-                                <span class="text-green-600 font-bold">✓</span> Code HTML, CSS, JS pur sans dépendance toxique.
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-green-600 font-bold">✓</span> Respect mutuel et fair-play dans l'arène de battle.
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-green-600 font-bold">✓</span> Partage ouvert et réutilisation autorisée.
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-red-600 font-bold">✕</span> Aucune injection malveillante ni plagiat toléré.
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="editorial-card p-6">
-                        <span class="editorial-section-tag">CONTACT</span>
-                        <h3 class="font-display text-base font-bold text-ink mb-2">Des questions ?</h3>
-                        <p class="text-sm text-muted mb-4">
-                            Pour toute demande relative aux présentes conditions ou au traitement de vos données, contactez l'équipe Studio.
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+            <div class="lg:col-span-8">
+                <div class="panel p-6 sm:p-10 space-y-8">
+                    <article class="pb-6 border-b border-ink">
+                        <p class="eyebrow mb-1">Article 01</p>
+                        <h2 class="text-2xl font-bold text-ink mb-3">Objet du service</h2>
+                        <p class="text-sm text-muted leading-relaxed mb-0">
+                            PythonUI est une plateforme communautaire dédiée à la création, au partage, à l'inspection et au versionnage de composants web réalisés en technologies web pures (HTML, CSS et JavaScript). La plateforme met également à disposition un module de battles de code en temps réel permettant aux développeurs de se mesurer selon des contraintes créatives et techniques.
                         </p>
-                        <a href="{{ path('app_home') }}" class="editorial-btn editorial-btn-outline editorial-btn-sm w-full text-center">
-                            Retour à l'accueil
-                        </a>
-                    </div>
+                    </article>
+
+                    <article class="pb-6 border-b border-ink">
+                        <p class="eyebrow mb-1">Article 02</p>
+                        <h2 class="text-2xl font-bold text-ink mb-3">Inscription et Sécurité du compte</h2>
+                        <p class="text-sm text-muted leading-relaxed mb-0">
+                            L'accès aux fonctionnalités de création de composant et de participation aux battles nécessite la création d'un compte utilisateur. Tout membre s'engage à fournir des informations exactes et à préserver la stricte confidentialité de ses identifiants. Toute activité réalisée depuis un compte authentifié est réputée effectuée par son titulaire.
+                        </p>
+                    </article>
+
+                    <article class="pb-6 border-b border-ink">
+                        <p class="eyebrow mb-1">Article 03</p>
+                        <h2 class="text-2xl font-bold text-ink mb-3">Propriété intellectuelle et Code partagé</h2>
+                        <p class="text-sm text-muted leading-relaxed mb-0">
+                            Les auteurs conservent la pleine propriété de leurs créations. En publiant un composant sur PythonUI ou en le soumettant lors d'une battle, l'auteur accorde à la communauté une licence non exclusive, mondiale et libre de droits pour visualiser, tester, forker et réutiliser le code dans un cadre loyal. Il est strictement interdit d'injecter des scripts malveillants, des attaques XSS ou des contenus contraires aux lois en vigueur.
+                        </p>
+                    </article>
+
+                    <article class="pb-6 border-b border-ink">
+                        <p class="eyebrow mb-1">Article 04</p>
+                        <h2 class="text-2xl font-bold text-ink mb-3">Règles des Battles de code</h2>
+                        <p class="text-sm text-muted leading-relaxed mb-0">
+                            Les battles sont régies par un principe de fair-play. Les participants s'engagent à respecter les thèmes, les styles et les contraintes tirés au sort par la machine. Les votes sont anonymes et impartiaux ; il est strictement interdit de voter pour sa propre création ou d'altérer le déroulement des concours.
+                        </p>
+                    </article>
+
+                    <article>
+                        <p class="eyebrow mb-1">Article 05</p>
+                        <h2 class="text-2xl font-bold text-ink mb-3">Modération et Résiliation</h2>
+                        <p class="text-sm text-muted leading-relaxed mb-0">
+                            L'équipe d'administration se réserve le droit de modérer, masquer ou supprimer tout composant non conforme à la charte, et de suspendre l'accès de tout utilisateur enfreignant les présentes conditions générales.
+                        </p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-6">
+                <div class="panel p-6">
+                    <p class="eyebrow mb-1">Synthèse</p>
+                    <h3 class="text-xl font-bold text-ink mb-4">En bref</h3>
+                    <ul class="space-y-3 text-sm text-muted list-none p-0 m-0">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold">✓</span> Code HTML, CSS, JS pur sans dépendance toxique.
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold">✓</span> Respect mutuel et fair-play dans l'arène de battle.
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold">✓</span> Partage ouvert et réutilisation autorisée.
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-danger font-bold">✕</span> Aucune injection malveillante ni plagiat toléré.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="panel p-6">
+                    <p class="eyebrow mb-1">Contact</p>
+                    <h3 class="text-xl font-bold text-ink mb-2">Des questions ?</h3>
+                    <p class="text-sm text-muted mb-6">
+                        Pour toute demande relative aux présentes conditions ou au traitement de vos données, contactez l'équipe PythonUI.
+                    </p>
+                    <a href="{{ path('app_home') }}" class="btn btn--secondary w-full">
+                        Retour à l'accueil
+                    </a>
                 </div>
             </div>
         </div>

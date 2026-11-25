@@ -1,122 +1,101 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Composants — APPUI Studio{% endblock %}
+{% block title %}Composants — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main>
-        <section class="editorial-hero py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end justify-between">
-                    <div class="lg:col-span-7">
-                        <div class="editorial-tag mb-2">
-                            <span>01. RÉPERTOIRE OFFICIEL</span>
-                        </div>
-                        <h1 class="editorial-headline mb-3 text-3xl md:text-5xl">
-                            Composants <span class="serif-highlight">purs</span>
-                        </h1>
-                        <p class="editorial-lead mb-0 text-base">
-                            Éléments d'interface HTML, CSS et JavaScript purs, prêts à être inspectés, testés et réutilisés dans vos projets.
-                        </p>
-                    </div>
-                    <div class="lg:col-span-5">
-                        <form method="get" action="{{ path('app_componentPage') }}" class="flex flex-col gap-2" id="componentSearchForm">
-                            {% if currentType %}
-                                <input type="hidden" name="type" value="{{ currentType }}">
-                            {% endif %}
-                            <label for="componentSearchInput" class="editorial-label">Recherche rapide</label>
-                            <div class="flex">
-                                <span class="inline-flex items-center px-4 bg-surface border-2 border-r-0 border-ink text-dim font-mono text-sm rounded-l">
-                                    /
-                                </span>
-                                <input
-                                    type="search"
-                                    name="q"
-                                    class="editorial-input !rounded-l-none"
-                                    id="componentSearchInput"
-                                    value="{{ search|default('') }}"
-                                    placeholder="Nom, tag ou auteur..."
-                                    aria-label="Rechercher un composant"
-                                    autocomplete="off"
-                                >
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <main class="page shell">
+        {# Entête de la page catalogue #}
+        <section class="page-title">
+            <div>
+                <p class="eyebrow">Catalogue public &middot; {{ totalItems|default(components|length) }} entrées</p>
+                <h1>Composants</h1>
             </div>
+
+            <form method="get" action="{{ path('app_componentPage') }}" class="search" id="componentSearchForm">
+                {% if currentType %}
+                    <input type="hidden" name="type" value="{{ currentType }}">
+                {% endif %}
+                <span aria-hidden="true">/</span>
+                <input
+                    type="search"
+                    name="q"
+                    id="componentSearchInput"
+                    value="{{ search|default('') }}"
+                    placeholder="Nom, tag ou auteur..."
+                    aria-label="Rechercher un composant"
+                    autocomplete="off"
+                >
+                <kbd aria-hidden="true">&#8984; K</kbd>
+            </form>
         </section>
 
-        <section class="py-12 mb-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-ink">
-                    <div>
-                        <h2 class="font-display text-xl font-bold text-ink mb-1">Tous les composants</h2>
-                        <span class="text-sm text-muted">Architecture modulaire sans dépendance externe.</span>
+        {# Barre d'outils et filtres par type #}
+        <div class="toolbar">
+            <div class="filters" aria-label="Filtrer par type">
+                <a href="{{ path('app_componentPage', search ? {'q': search} : {}) }}"
+                   class="filter {{ not currentType ? 'filter--active' : '' }}">
+                    Tous
+                </a>
+                {% if types is defined %}
+                    {% for typeCase in types %}
+                        <a href="{{ path('app_componentPage', {'type': typeCase.value}|merge(search ? {'q': search} : {})) }}"
+                           class="filter {{ currentType == typeCase.value ? 'filter--active' : '' }}">
+                            {{ typeCase.value }}
+                        </a>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <span class="result-count">
+                {{ totalItems|default(components|length) }} r&eacute;sultats
+            </span>
+        </div>
+
+        {# Grille des composants #}
+        <section class="component-grid component-grid--catalog" id="componentsGrid">
+            {% if components is defined and components|length > 0 %}
+                {% for component in components %}
+                    <div class="catalog-item">
+                        {% include 'componentsApp/_card.html.twig' with { component: component } %}
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="editorial-badge">
-                            {{ totalItems|default(components|length) }} ÉLÉMENT{{ (totalItems|default(components|length)) > 1 ? 'S' : '' }}
-                        </span>
-                        <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary editorial-btn-sm">
-                            + Nouveau composant
+                {% endfor %}
+
+                <div class="col-span-full hidden" id="clientNoResultsMessage">
+                    <div class="panel text-center py-12">
+                        <p class="eyebrow mb-2">Aucun résultat</p>
+                        <h3 class="font-bold text-xl mb-2">Aucun composant correspondant</h3>
+                        <p class="text-muted text-sm max-w-md mx-auto mb-6">
+                            Essayez un autre mot-clé ou réinitialisez les filtres.
+                        </p>
+                        <a href="{{ path('app_componentPage') }}" class="btn btn--secondary">
+                            Réinitialiser
                         </a>
                     </div>
                 </div>
-
-                {# Filtre par enum ComponentType #}
-                <div class="flex flex-wrap items-center gap-2 mb-8">
-                    <span class="editorial-label mr-2 mb-0">Filtrer par type :</span>
-                    <a href="{{ path('app_componentPage') }}"
-                       class="editorial-badge transition-colors {{ not currentType ? 'bg-ink text-white border-ink font-bold' : 'bg-surface text-muted border-ink hover:text-ink' }}">
-                        Tous
-                    </a>
-                    {% if types is defined %}
-                        {% for typeCase in types %}
-                            <a href="{{ path('app_componentPage', {'type': typeCase.value}) }}"
-                               class="editorial-badge transition-colors {{ currentType == typeCase.value ? 'bg-ink text-white border-ink font-bold' : 'bg-surface text-muted border-ink hover:text-ink' }}">
-                                {{ typeCase.value }}
-                            </a>
-                        {% endfor %}
-                    {% endif %}
+            {% else %}
+                <div class="col-span-full">
+                    <div class="panel text-center py-12">
+                        <p class="eyebrow mb-2">Catalogue vide</p>
+                        <h3 class="font-bold text-xl mb-2">Aucun composant répertorié</h3>
+                        <p class="text-muted text-sm max-w-md mx-auto mb-6">
+                            Soyez le premier à publier un composant pour enrichir le catalogue.
+                        </p>
+                        <a href="{{ path('app_publication_create') }}" class="btn btn--primary">
+                            + Publier un composant
+                        </a>
+                    </div>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="componentsGrid">
-                    {% if components is defined and components|length > 0 %}
-                        {% for component in components %}
-                            {% include 'componentsApp/_card.html.twig' with { component: component } %}
-                        {% endfor %}
-                        <div class="col-span-full hidden" id="clientNoResultsMessage">
-                            <div class="editorial-card p-8 md:p-12 text-center">
-                                <span class="editorial-mono text-dim mb-2 block">AUCUN RÉSULTAT</span>
-                                <h3 class="font-display text-xl font-bold text-ink mb-2">Aucun composant répertorié</h3>
-                                <p class="text-sm text-muted mb-6">Créez le premier composant de la communauté.</p>
-                                <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
-                                    + Publier un composant
-                                </a>
-                            </div>
-                        </div>
-                    {% else %}
-                        <div class="col-span-full">
-                            <div class="editorial-card p-8 md:p-12 text-center">
-                                <span class="editorial-mono text-dim mb-2 block">AUCUN RÉSULTAT</span>
-                                <h3 class="font-display text-xl font-bold text-ink mb-2">Aucun composant répertorié</h3>
-                                <p class="text-sm text-muted mb-6">Créez le premier composant de la communauté.</p>
-                                <a href="{{ path('app_publication_create') }}" class="editorial-btn editorial-btn-primary">
-                                    + Publier un composant
-                                </a>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-
-                <div id="componentsPagination" class="mt-8">
-                    {% if maxPages is defined and maxPages > 1 %}
-                        {% include 'partial/_pagination.html.twig' with { currentPage: currentPage, maxPages: maxPages } %}
-                    {% endif %}
-                </div>
-            </div>
+            {% endif %}
         </section>
+
+        {# Pagination #}
+        <div id="componentsPagination" class="load-more">
+            {% if maxPages is defined and maxPages > 1 %}
+                {% include 'partial/_pagination.html.twig' with { currentPage: currentPage, maxPages: maxPages } %}
+            {% endif %}
+        </div>
     </main>
 
     <script>
@@ -129,16 +108,14 @@
 
             const filterCards = () => {
                 const query = searchInput.value.toLowerCase().trim();
-                const cards = grid.querySelectorAll('.col-md-6');
+                const cards = grid.querySelectorAll('.catalog-item');
                 let visibleCount = 0;
 
                 cards.forEach(card => {
                     const text = card.textContent.toLowerCase();
                     const matches = query === '' || text.includes(query);
                     card.style.display = matches ? '' : 'none';
-                    if (matches) {
-                        visibleCount++;
-                    }
+                    if (matches) visibleCount++;
                 });
 
                 if (noResults) {
@@ -152,9 +129,13 @@
 
             searchInput.addEventListener('input', filterCards);
 
-            if (searchInput.value.trim() !== '') {
-                filterCards();
-            }
+            // Raccourci clavier Cmd/Ctrl + K pour focus sur la recherche
+            document.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
         });
     </script>
 

@@ -29,7 +29,7 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('APPUI Studio Admin')
+            ->setTitle('PythonUI Studio Admin')
             ->renderContentMaximized();
     }
 

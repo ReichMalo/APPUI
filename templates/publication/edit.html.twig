@@ -1,72 +1,92 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Changer les infos — {{ component.name }} — APPUI Studio{% endblock %}
+{% block title %}Modifier {{ component.name }} — Studio — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
 
-    <main class="py-12 mb-12">
-        <div class="container mx-auto px-6 sm:px-8 lg:px-12">
-            <div class="flex justify-center">
-                <div class="w-full max-w-3xl">
-                    <div class="mb-6">
-                        <a class="editorial-btn editorial-btn-outline editorial-btn-sm mb-4" href="{{ path('app_publication_detail', {'slug': component.slug}) }}">
-                            &larr; Retour à ma publication
-                        </a>
+    <main class="page shell">
+        <section class="page-title page-title--studio mb-8">
+            <div>
+                <p class="eyebrow">Studio / Édition du projet</p>
+                <h1>Modifier {{ component.name }}.</h1>
+                <p>Mettez à jour les métadonnées et la configuration d'accès de votre composant.</p>
+            </div>
+            <a href="{{ path('app_publication_detail', {'slug': component.slug}) }}" class="btn btn--secondary">
+                &larr; Retour à la fiche
+            </a>
+        </section>
 
-                        <div class="editorial-tag block mb-2">ÉDITION DU PROJET</div>
-                        <h1 class="editorial-headline text-3xl font-extrabold text-ink mb-2">
-                            Changer les infos
-                        </h1>
-
-                        <p class="text-sm text-muted">
-                            Modifiez les métadonnées et la configuration d'accès de votre composant.
-                        </p>
-                    </div>
-
-                    <div class="editorial-card p-6 md:p-10">
-                        <div class="editorial-form">
-                            {{ form_start(componentForm) }}
-                                <div class="editorial-section-tag mb-4">INFORMATIONS GÉNÉRALES</div>
-
-                                <div class="mb-4">
-                                    {{ form_row(componentForm.name, {'attr': {'class': 'editorial-input'}}) }}
-                                </div>
-
-                                <div class="mb-4">
-                                    {{ form_row(componentForm.description, {'attr': {'class': 'editorial-input', 'rows': 3}}) }}
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                    <div>
-                                        {{ form_row(componentForm.status, {'attr': {'class': 'editorial-input'}}) }}
-                                    </div>
-                                    <div>
-                                        {{ form_row(componentForm.type, {'attr': {'class': 'editorial-input'}}) }}
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                                    <div>
-                                        {{ form_row(componentForm.category, {'attr': {'class': 'editorial-input'}}) }}
-                                    </div>
-                                    <div>
-                                        {{ form_row(componentForm.tags, {'attr': {'class': 'editorial-input'}}) }}
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-end items-center gap-3 pt-4 border-t border-ink">
-                                    <a class="editorial-btn editorial-btn-outline" href="{{ path('app_publication_detail', {'slug': component.slug}) }}">
-                                        Annuler
-                                    </a>
-                                    <button class="editorial-btn editorial-btn-primary" type="submit">
-                                        Enregistrer les modifications
-                                    </button>
-                                </div>
-                            {{ form_end(componentForm) }}
-                        </div>
+        {# Messages Flash #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="mb-6">
+                    <div class="panel p-4 flex items-center justify-between !border-acid" role="alert">
+                        <span class="font-bold text-ink">{{ message }}</span>
+                        <button type="button" class="text-ink hover:text-acid font-bold cursor-pointer" onclick="this.closest('[role=alert]').parentElement.remove()" aria-label="Fermer">✕</button>
                     </div>
                 </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="max-w-4xl mx-auto mb-16">
+            <div class="panel p-6 sm:p-10">
+                {{ form_start(componentForm) }}
+                    <div class="mb-8 pb-4 border-b border-ink flex justify-between items-center">
+                        <div>
+                            <span class="eyebrow mb-1">Paramètres</span>
+                            <h2 class="text-2xl font-bold text-ink mb-0">Informations générales</h2>
+                        </div>
+                        <span class="editorial-badge">ÉDITION</span>
+                    </div>
+
+                    <div class="field">
+                        {{ form_label(componentForm.name, 'Nom du composant') }}
+                        {{ form_widget(componentForm.name) }}
+                        {{ form_errors(componentForm.name) }}
+                    </div>
+
+                    <div class="field">
+                        {{ form_label(componentForm.description, 'Description') }}
+                        {{ form_widget(componentForm.description, {'attr': {'rows': 3}}) }}
+                        {{ form_errors(componentForm.description) }}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="field">
+                            {{ form_label(componentForm.status, 'Visibilité') }}
+                            {{ form_widget(componentForm.status) }}
+                            {{ form_errors(componentForm.status) }}
+                        </div>
+                        <div class="field">
+                            {{ form_label(componentForm.type, 'Type d\'implémentation') }}
+                            {{ form_widget(componentForm.type) }}
+                            {{ form_errors(componentForm.type) }}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="field">
+                            {{ form_label(componentForm.category, 'Catégorie') }}
+                            {{ form_widget(componentForm.category) }}
+                            {{ form_errors(componentForm.category) }}
+                        </div>
+                        <div class="field">
+                            {{ form_label(componentForm.tags, 'Tags / Mots-clés') }}
+                            {{ form_widget(componentForm.tags) }}
+                            {{ form_errors(componentForm.tags) }}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end items-center gap-4 pt-6 mt-8 border-t border-ink">
+                        <a href="{{ path('app_publication_detail', {'slug': component.slug}) }}" class="btn btn--secondary">
+                            Annuler
+                        </a>
+                        <button type="submit" class="btn btn--primary">
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+                {{ form_end(componentForm) }}
             </div>
         </div>
     </main>

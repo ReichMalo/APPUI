@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Thème - UI Battle{% endblock %}
+{% block title %}Tirage du thème — Battle — PythonUI{% endblock %}
 
 {% block body %}
     {% include 'partial/_navbar.html.twig' %}
@@ -15,8 +15,8 @@
         {# Conteneur de notifications #}
         <div id="toast-container" class="pixel-toast-container"></div>
 
-        <section class="py-12">
-            <div class="container mx-auto px-6 sm:px-8 lg:px-12 max-w-4xl">
+        <section class="page shell">
+            <div class="max-w-4xl mx-auto">
                 {% include 'componentsBattle/_slot_machine.html.twig' %}
 
                 <div class="mt-8">
@@ -62,52 +62,13 @@
 
     {% include 'componentsBattle/_footer.html.twig' %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-
-            function showToast(message, isSolo = false) {
-                const container = document.getElementById('toast-container');
-                if (!container) return;
-                const toast = document.createElement('div');
-                toast.className = 'pixel-toast' + (isSolo ? ' solo' : '');
-                toast.textContent = message;
-                container.appendChild(toast);
-                setTimeout(() => {
-                    toast.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(10px)';
-                    setTimeout(() => toast.remove(), 500);
-                }, 5000);
-            }
-
-            const topic  = 'battle_{{ battle.code }}';
-            const hubUrl = new URL('/.well-known/mercure', window.location.origin);
-            hubUrl.searchParams.append('topic', topic);
-
-            const eventSource = new EventSource(hubUrl);
-
-            eventSource.onmessage = function (event) {
-                try {
-                    const data = JSON.parse(event.data);
-                    if (data.type === 'slot_spun') {
-                        window.dispatchEvent(new CustomEvent('battle:slot_spun', { detail: data }));
-                    }
-                    if (data.type === 'step_changed' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                    }
-                    if (data.type === 'player_left') {
-                        showToast('Le joueur ' + data.player + ' a quitté la battle.');
-                        if (data.isSolo) {
-                            showToast('Vous êtes désormais seul dans la battle (Mode Solo).', true);
-                        }
-                    }
-                    if (data.type === 'battle_stopped' && data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                    }
-                } catch (err) {
-                    console.error('Erreur SSE Mercure theme :', err);
+    <script type="module">
+        window.PythonUIBattle?.subscribeMercure('{{ battle.code }}', {
+            onMessage(data) {
+                if (data.type === 'slot_spun') {
+                    window.dispatchEvent(new CustomEvent('battle:slot_spun', { detail: data }));
                 }
-            };
+            },
         });
     </script>
 {% endblock %}
