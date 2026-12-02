@@ -213,7 +213,7 @@ final class PublicationController extends AbstractController
                 throw $this->createAccessDeniedException('La suppression doit être confirmée par le formulaire.');
             }
 
-            $component->setDeletedAt(new \DateTimeImmutable());
+            $component->setDeletedAt(new \DateTime());
             $entityManager->flush();
 
             $this->addFlash('success', 'Le composant a été supprimé.');

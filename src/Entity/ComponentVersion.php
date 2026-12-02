@@ -22,6 +22,10 @@ class ComponentVersion
 
     #[ORM\Column(length: 30)]
     #[Assert\NotBlank(message: 'Le numéro de version est obligatoire.')]
+    #[Assert\Length(
+        max: 30,
+        maxMessage: 'Le numéro de version ne peut pas dépasser {{ limit }} caractères.'
+    )]
     #[Assert\Regex(
         pattern: '/^v?[0-9]+(\.[0-9]+){1,2}(-[a-zA-Z0-9._-]+)?$/',
         message: 'Le format de version est invalide. Respectez le format sémantique (ex: 1.0.0, 1.1.0, 2.0.1).'

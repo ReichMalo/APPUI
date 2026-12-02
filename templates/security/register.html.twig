@@ -15,6 +15,7 @@
                 </div>
 
                 {{ form_start(registrationForm) }}
+                    <div class="form-errors mb-4">{{ form_errors(registrationForm) }}</div>
                     <div class="field">
                         {{ form_label(registrationForm.username, 'Nom d\'utilisateur') }}
                         {{ form_widget(registrationForm.username, {'attr': {'placeholder': 'Ex: SarahDev'}}) }}

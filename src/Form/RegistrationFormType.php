@@ -4,12 +4,16 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\IsTrue;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class RegistrationFormType extends AbstractType
 {
@@ -20,6 +24,7 @@ final class RegistrationFormType extends AbstractType
         $builder
             ->add('username', TextType::class, [
                 'label' => 'Nom d’utilisateur',
+                'empty_data' => '',
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => [
                     'class' => 'form-control',
@@ -28,6 +33,7 @@ final class RegistrationFormType extends AbstractType
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Adresse e-mail',
+                'empty_data' => '',
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => [
                     'class' => 'form-control',
@@ -39,9 +45,20 @@ final class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'first_options' => [
                     'label' => 'Mot de passe',
+                    'constraints' => [
+                        new NotBlank(
+                            message: 'Veuillez saisir un mot de passe.'
+                        ),
+                        new Length(
+                            min: 8,
+                            max: 4096,
+                            minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.'
+                        ),
+                    ],
                     'attr' => [
                         'class' => 'form-control',
                         'autocomplete' => 'new-password',
+                        'minlength' => 8,
                     ],
                 ],
                 'second_options' => [
@@ -49,16 +66,17 @@ final class RegistrationFormType extends AbstractType
                     'attr' => [
                         'class' => 'form-control',
                         'autocomplete' => 'new-password',
+                        'minlength' => 8,
                     ],
                 ],
                 'invalid_message' => 'Les mots de passe doivent être identiques.',
                 'row_attr' => ['class' => 'mb-3'],
             ])
-            ->add('agreeTerms', \Symfony\Component\Form\Extension\Core\Type\CheckboxType::class, [
+            ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
                 'label' => 'J\'accepte les Conditions Générales d\'Utilisation (CGU)',
                 'constraints' => [
-                    new \Symfony\Component\Validator\Constraints\IsTrue(
+                    new IsTrue(
                         message: 'Vous devez accepter les conditions générales d\'utilisation pour créer un compte.'
                     ),
                 ],

@@ -24,11 +24,13 @@ final class ComponentVersionType extends AbstractType
                 'attr' => [
                     'class' => 'form-control',
                     'placeholder' => '1.0.0',
+                    'maxlength' => 30,
                 ],
             ])
             ->add('code', TextareaType::class, [
                 'label' => 'Code',
                 'required' => true,
+                'empty_data' => '',
                 'help' => 'Le code HTML/CSS/JS du composant.',
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => [

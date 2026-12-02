@@ -22,6 +22,7 @@ final class ComponentType extends AbstractType
         $builder
             ->add('name', TextType::class, [
                 'label' => 'Nom du composant',
+                'empty_data' => '',
                 'row_attr' => ['class' => 'mb-3'],
                 'attr' => ['class' => 'form-control'],
             ])
@@ -36,6 +37,7 @@ final class ComponentType extends AbstractType
             ])
             ->add('status', ChoiceType::class, [
                 'label' => 'Statut',
+                'empty_data' => '',
                 'choices' => [
                     'Brouillon' => 'draft',
                     'Publié' => 'published',

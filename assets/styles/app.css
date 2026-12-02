@@ -852,6 +852,16 @@
     box-shadow: inset 4px 0 0 var(--acid);
 }
 
+.field ul,
+.form-errors ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    color: #e36f53;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 /* ==========================================================================
    Responsive Media Queries
    ========================================================================== */
