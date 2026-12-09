@@ -69,7 +69,8 @@ final class ComponentController extends AbstractController
     public function detail(string $slug): Response
     {
         $user = $this->getUser();
-        $component = $this->componentRepository->findBySlug($slug);
+        $viewer = $user instanceof \App\Entity\User ? $user : null;
+        $component = $this->componentRepository->findBySlug($slug, $viewer);
 
         if (!$component) {
             throw $this->createNotFoundException('Composant introuvable.');

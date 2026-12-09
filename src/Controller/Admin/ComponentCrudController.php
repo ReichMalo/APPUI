@@ -3,7 +3,6 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Component;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -12,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
-class ComponentCrudController extends AbstractCrudController
+class ComponentCrudController extends AbstractAdminCrudController
 {
     public static function getEntityFqcn(): string
     {

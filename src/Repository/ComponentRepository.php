@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Component;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -81,18 +82,19 @@ class ComponentRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
-    public function findBySlug(string $slug): ?Component
+    public function findBySlug(string $slug, ?User $viewer = null): ?Component
     {
-        return $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->leftJoin('c.versions', 'v')
             ->addSelect('v')
             ->leftJoin('c.author', 'u')
             ->addSelect('u')
             ->andWhere('c.slug = :slug')
-            ->andWhere('c.deletedAt IS NULL')
-            ->setParameter('slug', $slug)
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->setParameter('slug', $slug);
+
+        $this->applyPublicVisibilityFilter($qb, $viewer);
+
+        return $qb->getQuery()->getOneOrNullResult();
     }
 
     public function findBySlugForUser(string $slug, int $userId): ?Component
@@ -126,8 +128,24 @@ class ComponentRepository extends ServiceEntityRepository
         return $query->getQuery()->getOneOrNullResult() !== null;
     }
 
+    private function applyPublicVisibilityFilter(QueryBuilder $qb, ?User $viewer = null): void
+    {
+        $qb->andWhere('c.deletedAt IS NULL');
+
+        if ($viewer instanceof User) {
+            $qb->andWhere('c.status = :status OR c.author = :viewer')
+               ->setParameter('viewer', $viewer);
+        } else {
+            $qb->andWhere('c.status = :status');
+        }
+
+        $qb->setParameter('status', 'published');
+    }
+
     private function applyCatalogueFilters(QueryBuilder $qb, ?string $type, ?string $search, bool $distinct): void
     {
+        $this->applyPublicVisibilityFilter($qb);
+
         if ($type !== null && $type !== '') {
             $qb->andWhere('c.type = :type')
                ->setParameter('type', $type);
