@@ -92,6 +92,7 @@
         }
     },
     "require-dev": {
+        "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^11",
         "symfony/maker-bundle": "^1.68"
